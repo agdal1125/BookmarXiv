@@ -13,3 +13,12 @@ archive.json
 archive.json.lock
 bookmarks.json
 BookmarXiv.md
+bmxv-bookmarks*.json
+bookmarks*.html
+*Bookmarks*.html
+*History*.html
+*북마크*.html
+*ブックマーク*.html
+*书签*.html
+*.webarchive
+*.mhtml

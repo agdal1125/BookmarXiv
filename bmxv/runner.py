@@ -7,16 +7,17 @@ import sys
 import time
 from collections.abc import Callable, Sequence
 
+from .i18n import tr
 from .sources import SourceError
 
 _TIMEOUT_SECONDS = 900
 _MAX_MINUTES = 525_600
-_TOKENS = {"GH_TOKEN", "GITHUB_TOKEN", "BMXV_X_TOKEN", "BMXV_X_TOKEN_FILE"}
 
 
 def invoke(command: Sequence[str], request: dict) -> dict:
     """Send request as JSON to a trusted command and return its JSON object."""
-    env = {key: value for key, value in os.environ.items() if key not in _TOKENS}
+    env = {key: value for key, value in os.environ.items()
+           if key not in {"GH_TOKEN", "GITHUB_TOKEN"} and not key.startswith("BMXV_X_")}
     env["CLAUDE_CODE_DISABLE_AUTO_MEMORY"] = "1"
     payload = json.dumps(request).encode()
     # Underlying errors can carry customer content, so only fixed messages escape.
@@ -49,7 +50,7 @@ def loop(job: Callable[[], object], minutes: int) -> None:
         try:
             job()
         except SourceError as exc:
-            print(f"{exc}. Retrying after the configured interval.", file=sys.stderr)
+            print(tr(str(exc)), tr("Retrying after the configured interval."), file=sys.stderr)
         except (OSError, ValueError):
-            print("Sync failed. Retrying after the configured interval.", file=sys.stderr)
+            print(tr("Sync failed. Retrying after the configured interval."), file=sys.stderr)
         time.sleep(minutes * 60)

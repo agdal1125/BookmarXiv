@@ -20,7 +20,7 @@ TIP = {
 
 def page(**changes):
     return sync.Page.model_validate({
-        "base": HEAD, "account": "42", "cursor": None, "next_cursor": None,
+        "base": HEAD, "account": "@reader", "cursor": None, "next_cursor": None,
         "ids": ["10", "11", "12"], "tips": [TIP], "skipped": ["11"],
         "deferred": {"12": "media"},
     } | changes)
@@ -50,7 +50,7 @@ def test_partial_scan_and_omissions_do_not_delete_and_cannot_advance_complete_ti
     before = apply(Archive(), Batch.model_validate({"tips": [TIP]}))
     after, partial = advance(before, None, ids=["11"], skipped=["11"], tips=[], deferred={}, errors=1)
     assert partial.errors == 1 and partial.last_complete is None and after == before
-    again, clean = advance(after, partial, SECOND, base=SECOND, ids=[], skipped=[], tips=[], deferred={})
+    again, clean = advance(after, partial, SECOND, base=SECOND, ids=[], skipped=[], tips=[], deferred={}, empty_confirmed=True)
     assert again == before and clean.last_complete == NOW and clean.errors == 0
     assert sync.counts(clean)["seen"] == 0
 
@@ -137,7 +137,7 @@ def test_replaying_a_committed_page_is_harmless_even_after_a_lost_response():
 def test_refuses_account_switch_cursor_loops_and_stale_page():
     a, s = advance(Archive(), None, next_cursor="two")
     with pytest.raises(ValueError):
-        advance(a, s, SECOND, base=SECOND, cursor="two", account="43")
+        advance(a, s, SECOND, base=SECOND, cursor="two", account="@other")
     with pytest.raises(ValueError):
         advance(a, s, SECOND, base=SECOND, cursor=None)
     b, t = advance(a, s, SECOND, base=SECOND, cursor="two", next_cursor="three")

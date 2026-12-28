@@ -36,7 +36,7 @@ def test_invalid_tips_are_rejected(changes):
 def test_guide_cites_urls_and_status():
     page = guide(load(tip(status="verified", evidence=[DOCS])), "hooks")
     assert all(part in page for part in ("Try alpha", SOURCE, DOCS))
-    assert "verified" in page.lower()
+    assert "검증됨" in page
 
 
 def test_empty_archive_has_no_guide():

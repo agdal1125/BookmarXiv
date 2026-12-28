@@ -10,9 +10,9 @@
       "checked": "2026-12-28",
       "when": [
         ["three.js", "threejs"],
-        ["image", "screenshot", "thumbnail", "still frame"]
+        ["image", "screenshot", "thumbnail", "still frame", "이미지", "스크린샷", "썸네일", "정지화면", "画像", "静止画", "サムネイル", "スクリーンショット", "图片", "图像", "截图", "缩略图", "静帧"]
       ],
-      "avoid": ["wait for models", "wait for textures"]
+      "avoid": ["wait for models", "wait for textures", "로딩이 끝", "모델과 텍스처를 모두", "読み込みが完了", "加载完成"]
     },
     {
       "id": "capture-frame",
@@ -24,10 +24,10 @@
       "checked": "2026-12-28",
       "when": [
         ["three.js", "threejs"],
-        ["image", "canvas", "screenshot", "still frame"],
-        ["generate", "create", "capture", "export", "blank"]
+        ["image", "canvas", "screenshot", "still frame", "이미지", "캔버스", "스크린샷", "정지화면", "画像", "静止画", "キャンバス", "スクリーンショット", "图片", "图像", "画布", "截图", "静帧"],
+        ["generate", "create", "capture", "export", "blank", "생성", "만들", "만들어", "캡처", "내보", "비어", "生成", "作っ", "作成", "キャプチャ", "書き出", "真っ白", "创建", "制作", "导出", "截取", "空白"]
       ],
-      "avoid": ["immediately before capturing", "right before capturing"]
+      "avoid": ["immediately before capturing", "right before capturing", "캡처하기 직전", "캡처 직전", "キャプチャする直前", "紧接着截取"]
     },
     {
       "id": "side-light",
@@ -37,11 +37,11 @@
       "sources": ["https://example.invalid/bookmark/2"],
       "checked": "2026-12-28",
       "when": [
-        ["generate", "create", "render", "make"],
-        ["image", "picture", "portrait", "three.js", "threejs"],
-        ["white maltese", "white dog", "white puppy", "white cat", "white kitten", "white pet", "white fur"]
+        ["generate", "create", "render", "make", "생성", "만들", "만들어", "그려", "렌더", "生成", "作っ", "描い", "レンダリング", "作成", "创建", "绘制", "制作", "渲染"],
+        ["image", "picture", "portrait", "three.js", "threejs", "이미지", "사진", "초상화", "画像", "写真", "絵", "图片", "图像"],
+        ["white maltese", "white dog", "white puppy", "white cat", "white kitten", "white pet", "white fur", "흰색 말티즈", "흰 말티즈", "하얀 말티즈", "흰색 강아지", "하얀 강아지", "하얀 털", "白いマルチーズ", "白い犬", "白い毛", "白色马尔济斯", "白色的马尔济斯", "白色小狗", "白毛"]
       ],
-      "avoid": ["side lighting", "gray background", "grey background", "transparent", "background", "backdrop", "transparency", "alpha channel"]
+      "avoid": ["side lighting", "gray background", "grey background", "transparent", "background", "backdrop", "transparency", "alpha channel", "측면 조명", "배경", "背景", "透明", "横から", "侧光"]
     },
     {
       "id": "trace-quotes",
@@ -51,10 +51,10 @@
       "sources": ["https://example.invalid/bookmark/3"],
       "checked": "2026-12-28",
       "when": [
-        ["interview", "customer call", "user research"],
-        ["notes", "quote", "transcript", "summary", "summarize"]
+        ["interview", "customer call", "user research", "인터뷰", "면담", "대화", "インタビュー", "顧客", "访谈", "采访"],
+        ["notes", "quote", "transcript", "summary", "summarize", "요약", "기록", "인용", "정리", "노트", "メモ", "記録", "要約", "引用", "笔记", "记录", "总结", "摘要"]
       ],
-      "avoid": ["verbatim", "word for word"]
+      "avoid": ["verbatim", "word for word", "그대로", "原文", "一字一句", "逐字"]
     }
   ],
   "removed": []

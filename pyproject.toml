@@ -4,13 +4,13 @@ build-backend = "hatchling.build"
 
 [project]
 name = "bmxv"
-version = "0.2.0"
+version = "0.3.0"
 description = "BookmarXiv turns curated X bookmarks into cited suggestions for your assistant."
 readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-dependencies = ["httpx>=0.28,<1", "mcp>=1.30,<2", "pydantic>=2.10,<3"]
+dependencies = ["mcp>=1.30,<2", "pydantic>=2.10,<3"]
 
 [project.scripts]
 bmxv = "bmxv.cli:main"

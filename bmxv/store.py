@@ -7,11 +7,13 @@ from pathlib import Path
 from tempfile import NamedTemporaryFile
 
 from .archive import Archive, Batch, apply
+from .i18n import tr
 
 
 def example() -> Archive:
     raw = files("bmxv").joinpath("example.json").read_bytes()
-    return apply(Archive(), Batch.model_validate_json(raw))
+    batch = Batch.model_validate_json(raw)
+    return apply(Archive(), Batch(tips=[tip.model_copy(update={"text": tr(tip.text)}) for tip in batch.tips]))
 
 
 def read(path: Path) -> Archive:

@@ -1,116 +1,119 @@
 # BookmarXiv (`bmxv`)
 
-**Product brief · v1 · 28 December 2026**
+[한국어](PRODUCT_BRIEF.md) · [English](PRODUCT_BRIEF.en.md) · [日本語](PRODUCT_BRIEF.ja.md) · [简体中文](PRODUCT_BRIEF.zh.md)
 
-BookmarXiv helps people use advice they forgot they saved. One agent turns X bookmarks into a private library of connected guides. When a guide could improve a task, the user's assistant cites the relevant advice, proposes a revised prompt, and waits for a decision.
+**제품 개요 · v1 · 2026년 12월 28일**
 
-## The experience
+BookmarXiv는 잊고 있던 북마크를 다음 작업에 활용할 수 있도록 돕습니다. 지정한 에이전트 하나가 X 북마크를 주제별로 정리하고 관련 가이드를 서로 연결합니다. 도움이 되는 팁이 있으면 사용 중인 어시스턴트가 출처와 수정한 프롬프트를 보여 주고 사용자의 결정을 기다립니다.
 
-### Start a project in an existing assistant
+## 사용 경험
 
-The user types this in Claude Code or Codex without mentioning `bmxv`.
+### 기존 어시스턴트에서 프로젝트 시작하기
 
-> Generate an image of a white Maltese using Three.js.
+사용자가 `bmxv`를 언급하지 않고 Claude Code나 Codex에 다음과 같이 입력합니다.
 
-The assistant finds the guide **Rendering stills** and responds before writing code or generating the image.
+> Three.js로 흰색 몰티즈 이미지를 만들어 줘.
 
-**Suggested prompt**
+어시스턴트는 **스틸 이미지 렌더링** 가이드를 찾아 코드를 작성하거나 이미지를 생성하기 전에 응답합니다.
 
-> Create a still image of a white Maltese dog using Three.js. Wait for any models and textures to load [1]. Render the finished scene immediately before capturing the canvas [2]. For the white fur, try soft side lighting against a mid-gray background [3].
+**제안 프롬프트**
 
-**Why these changes**
+> Three.js로 흰색 몰티즈의 스틸 이미지를 만들어 줘. 모델과 텍스처가 있으면 로드가 끝날 때까지 기다려 줘 [1]. 캔버스를 캡처하기 직전에 완성된 장면을 렌더링해 줘 [2]. 흰 털에는 중간 회색 배경과 부드러운 측면 조명을 써 봐 [3].
 
-| Saved source | What it contributes | Evidence |
+**이렇게 바꾼 이유**
+
+| 저장된 출처 | 반영한 내용 | 근거 |
 | --- | --- | --- |
-| [1] Bookmark about loading assets | Avoid capturing an incomplete scene. | Supported by the [Three.js guide to rendering on demand](https://threejs.org/manual/pages/rendering-on-demand.html). |
-| [2] Canvas capture tip in a course ad | Reduce the risk of a blank export. | Supported by the [Three.js screenshot guide](https://threejs.org/manual/pages/tips.html). |
-| [3] Lighting prompt from the same ad | “Try soft side lighting against a mid-gray background.” | **Untested.** The “10× better” claim lacked evidence. Testing is optional. |
+| [1] 에셋 로딩에 관한 북마크 | 미완성 장면이 캡처되는 것을 방지합니다. | [Three.js 온디맨드 렌더링 가이드](https://threejs.org/manual/pages/rendering-on-demand.html)가 뒷받침합니다. |
+| [2] 강의 광고에 포함된 캔버스 캡처 팁 | 빈 이미지로 내보내질 위험을 줄입니다. | [Three.js 스크린샷 가이드](https://threejs.org/manual/pages/tips.html)가 뒷받침합니다. |
+| [3] 같은 광고에 포함된 조명 프롬프트 | “중간 회색 배경에 부드러운 측면 조명을 써 봐.” | **미검증.** “10배 더 좋다”는 주장에는 근거가 없었습니다. 테스트는 선택 사항입니다. |
 
-**Accept** · **Edit** · **Use original**
+**수락** · **수정** · **원본 사용**
 
-The user can run the proposal, edit and approve it, or run the original. The assistant executes the chosen request once. None of these actions starts a separate test.
+사용자는 제안을 그대로 실행하거나, 수정해 승인하거나, 원본을 실행할 수 있습니다. 어시스턴트는 선택된 요청을 한 번만 실행합니다. 어떤 선택을 하더라도 별도의 테스트는 시작되지 않습니다.
 
-The two bookmarks are fictional. In the product, each number links to the sources that still support the advice. Show saved X posts and independent evidence separately. Omit [3] if the user requested transparency. If nothing useful remains, continue normally.
+두 북마크는 가상의 예시입니다. 실제 제품에서는 각 번호가 해당 조언을 현재 뒷받침하는 출처로 연결됩니다. 저장된 X 게시물과 독립적인 근거는 구분해 표시합니다. 사용자가 투명 배경을 요청했다면 [3]을 제외합니다. 유용한 조언이 남지 않으면 평소대로 진행합니다.
 
-### Browse before starting work
+### 작업 전에 둘러보기
 
-“What have I saved about exporting stills from code?” returns a cited workflow linking asset loading, lighting, and export order. “Why is my exported canvas blank?” goes straight to the relevant fix in [2]. The user can also browse guides directly in GitHub.
+“코드에서 스틸 이미지를 내보내는 방법에 대해 내가 뭘 저장해 뒀지?”라고 물으면 에셋 로딩, 조명, 내보내기 순서를 연결한 워크플로를 출처와 함께 보여줍니다. “내보낸 캔버스가 왜 비어 있지?”라고 물으면 [2]의 관련 해결책을 바로 안내합니다. GitHub에서 가이드를 직접 둘러볼 수도 있습니다.
 
-## What ships in v1
+## v1 제공 범위
 
-| Deliverable | User-visible behavior |
+| 제공 항목 | 사용자에게 보이는 동작 |
 | --- | --- |
-| Runnable GitHub project | The user connects X, picks a private GitHub repo, and chooses one agent and its schedule. The agent needs authorized X access, online research, and permission to update the archive. Grok is optional. |
-| Scheduled import and review | Process all accessible bookmarks initially, then check for additions and confirmed removals on schedule. Report coverage, gaps, and the last successful update. Resume partial imports without duplicating work. |
-| Shared private archive | Maintain one cited guide per topic. Keep individual notes only for unique material. All assistants share the same guides, evidence, exclusions, and user decisions. |
-| MCP server and client setup | Offer search and browsing through the Model Context Protocol (MCP). Prove automatic lookup, cited rewrites, and the decision pause in Claude Code and Codex. Document other clients' tested capabilities separately. |
+| 실행 가능한 GitHub 프로젝트 | 사용자는 저장한 북마크 페이지를 제공하거나 승인된 브라우저 에이전트를 사용할 수 있습니다. 비공개 GitHub 저장소, 큐레이터 하나와 실행 일정을 선택합니다. X 개발자 계정이나 Grok 구독은 필요하지 않습니다. 기본 언어는 한국어이며 영어, 일본어, 중국어 간체도 지원합니다. |
+| 예약 가져오기 및 검토 | 처음에는 접근 가능한 모든 북마크를 처리하고, 이후에는 일정에 따라 추가된 항목과 해제가 확인된 항목을 점검합니다. 수집 범위, 누락, 마지막으로 성공한 업데이트를 보고합니다. 일부만 완료된 가져오기는 중복 작업 없이 재개합니다. |
+| 공유 비공개 보관함 | 주제마다 출처가 표시된 가이드 하나를 유지합니다. 개별 노트는 고유한 자료에만 남깁니다. 모든 어시스턴트가 같은 가이드, 근거, 제외 항목, 사용자 결정을 공유합니다. |
+| MCP 서버 및 클라이언트 설정 | Model Context Protocol(MCP)로 검색과 둘러보기를 제공합니다. Claude Code와 Codex에서 자동 조회, 출처가 표시된 프롬프트 재작성, 결정 대기가 동작함을 입증합니다. 다른 클라이언트에서 테스트한 기능은 별도로 문서화합니다. |
 
-### How knowledge earns a place
+### 지식을 선별하는 방법
 
-1. **Treat bookmarking as approval of a topic.** Create new topics automatically. Explicit instructions such as “Keep reproducible rendering tricks and skip launch announcements” override inferred interests. “Remove this topic” preserves unrelated tips from the same sources.
-2. **Read the context.** Inspect the post, thread, quoted posts, images and screenshots, directly linked pages, and available transcripts. Report inaccessible material or uncertain text. Never reconstruct a missing prompt.
-3. **Separate the useful parts.** Extract claims, practical steps, exact reusable prompts, and skills. For a skill, preserve when to use it, required inputs, steps, and how to check the result. Strip sales language, engagement bait, unsupported metrics, and vague praise. Discard posts with nothing useful left.
-4. **Check online before saving.** Seek primary or independent evidence. Record the original post, relevant passage or media location, checking source, date, and applicable conditions. Exclude false or unsupported factual claims. Concrete prompts or techniques may survive an inconclusive search with an **untested** label. If the search itself fails, defer the item for retry.
-5. **Merge and connect.** Combine duplicates and track which sources support each tip or step. Explain how tips complement or depend on one another. Label AI-composed workflows so readers can distinguish them from sourced instructions. Repetition alone adds no credibility.
-6. **Let the user resolve conflicts.** Present credible alternatives, sources, and trade-offs. Withhold only the disputed advice from suggestions until the user chooses. Remember the decision and its scope across syncs.
+1. **북마크를 주제에 대한 승인으로 간주합니다.** 새 주제는 자동으로 생성합니다. “재현 가능한 렌더링 기법은 남기고 출시 소식은 건너뛰어 줘”와 같은 명시적 지시는 추론한 관심사보다 우선합니다. “이 주제를 삭제해 줘”라고 요청하면 같은 출처에서 나온 무관한 팁은 보존합니다.
+2. **맥락을 읽습니다.** 게시물, 스레드, 인용된 게시물, 이미지와 스크린샷, 직접 링크된 페이지, 이용 가능한 자막이나 녹취록을 살펴봅니다. 접근할 수 없는 자료나 불확실한 텍스트는 보고합니다. 누락된 프롬프트는 절대 추측해 복원하지 않습니다.
+3. **유용한 부분을 분리합니다.** 주장, 실용적인 단계, 재사용 가능한 프롬프트 원문, 스킬을 추출합니다. 스킬은 사용 시점, 필요한 입력, 단계, 결과 확인 방법을 보존합니다. 판매 문구, 참여 유도 문구, 근거 없는 수치, 모호한 칭찬은 제거합니다. 유용한 내용이 남지 않은 게시물은 버립니다.
+4. **저장하기 전에 온라인에서 확인합니다.** 1차 근거나 독립적인 근거를 찾습니다. 원본 게시물, 관련 구절이나 미디어 위치, 확인에 사용한 출처, 날짜, 적용 조건을 기록합니다. 거짓이거나 근거 없는 사실 주장은 제외합니다. 구체적인 프롬프트나 기법은 검색으로 결론이 나지 않아도 **미검증** 라벨을 붙여 남길 수 있습니다. 검색 자체가 실패하면 해당 항목을 보류하고 나중에 다시 시도합니다.
+5. **병합하고 연결합니다.** 중복 항목을 합치고 각 팁이나 단계를 뒷받침하는 출처를 추적합니다. 팁이 서로 어떻게 보완하거나 의존하는지 설명합니다. AI가 구성한 워크플로에는 라벨을 붙여 출처에서 가져온 지침과 구분할 수 있게 합니다. 반복되었다는 이유만으로 신뢰도를 높이지 않습니다.
+6. **충돌은 사용자가 해결하게 합니다.** 신뢰할 만한 대안, 출처, 장단점을 제시합니다. 사용자가 선택할 때까지 충돌하는 조언만 제안에서 보류합니다. 결정과 그 적용 범위는 동기화 후에도 기억합니다.
 
-For example, if two guides recommend conflicting defaults for the same product shot, ask whether to use a transparent or studio background. Record the decision as a preference for product shots only.
+예를 들어 두 가이드가 같은 제품 사진에 서로 충돌하는 기본값을 권장하면 투명 배경과 스튜디오 배경 중 무엇을 사용할지 묻습니다. 결정은 제품 사진에만 적용되는 선호로 기록합니다.
 
-### Testing and corrections
+### 테스트와 수정
 
-Offer **Test** or **Skip** for untested guidance. Explain the trial, expected outcome, and any cost or side effects before running it. For the lighting example, compare two otherwise identical renders and let the user judge whether the white fur is easier to distinguish. Skipping leaves the label intact.
+미검증 조언에는 **테스트** 또는 **건너뛰기**를 제공합니다. 실행 전에 테스트 내용, 예상 결과, 비용이나 부작용을 설명합니다. 조명 예시에서는 다른 조건이 모두 같은 두 렌더링을 비교하고, 흰 털을 더 쉽게 구분할 수 있는지 사용자가 판단하게 합니다. 건너뛰면 라벨이 그대로 유지됩니다.
 
-On success, record what worked and under which conditions. If [3] fails, remove it from guides, search, and future rewrites. Keep a minimal exclusion record so another sync cannot restore it. Retain [2] and the original X bookmark. A timeout or unavailable tool is inconclusive.
+테스트에 성공하면 효과가 있었던 내용과 조건을 기록합니다. [3]이 실패하면 가이드, 검색, 이후의 프롬프트 재작성에서 제거합니다. 다시 동기화해도 복원되지 않도록 최소한의 제외 기록을 남깁니다. [2]와 원본 X 북마크는 유지합니다. 시간 초과나 도구 사용 불가는 결론을 내릴 수 없는 결과로 처리합니다.
 
-## Operating decisions
+## 운영 결정
 
-**GitHub is the shared record.** A user-controlled private repo keeps agents on the same revision without separate local libraries or a BookmarXiv account.
+**GitHub를 공유 기록으로 사용합니다.** 사용자가 관리하는 비공개 저장소를 통해 모든 에이전트가 같은 리비전을 사용합니다. 별도의 로컬 라이브러리나 BookmarXiv 계정은 필요하지 않습니다.
 
-**Each client controls automatic use.** The [MCP tools specification](https://modelcontextprotocol.io/specification/latest/server/tools) leaves the interaction to the client. Use client-specific setup where necessary, such as [Claude Code hooks](https://code.claude.com/docs/en/hooks) and [Codex hooks](https://learn.chatgpt.com/docs/hooks). Gemini, Grok Bot, Duet, and Dots are additional candidates. Only describe a client as automatic after testing the entire interaction.
+**자동 사용은 각 클라이언트가 제어합니다.** [MCP 도구 사양](https://modelcontextprotocol.io/specification/latest/server/tools)은 상호작용 방식을 클라이언트에 맡깁니다. 필요하면 [Claude Code 훅](https://code.claude.com/docs/en/hooks)과 [Codex 훅](https://learn.chatgpt.com/docs/hooks) 같은 클라이언트별 설정을 사용합니다. Gemini, Grok Bot, Duet, Dots는 추가 후보입니다. 전체 상호작용을 테스트한 클라이언트만 자동 지원으로 표기합니다.
 
-**Import coverage must be visible.** Follow every available page of [X bookmarks](https://docs.x.com/x-api/users/get-bookmarks). Report counts for processed, skipped, and deferred posts. If access or [API credits](https://docs.x.com/x-api/getting-started/pricing) limit coverage, explain the gap and preserve the last good revision.
+**가져오기 범위를 확인할 수 있어야 합니다.** [북마크 페이지](https://x.com/i/bookmarks)에서 접근 가능한 모든 항목의 처리 결과를 파악합니다. 공유 History 페이지에서는 Bookmarks가 선택되어 있고 게시물이 북마크된 상태인지 확인합니다. [X 이용약관](https://x.com/en/tos)과 [자동화 규칙](https://help.x.com/en/rules-and-policies/x-automation)을 준수합니다. 자동 수집은 X의 사전 서면 허가가 있을 때만 사용합니다. 개발자 키를 요청하거나 쿠키를 추출하거나 숨겨진 엔드포인트를 호출하지 않습니다. 보관한 게시물, 건너뛴 게시물, 보류한 게시물과 수집 범위의 누락을 보고합니다. 저장된 파일에는 목록의 일부만 있을 수 있습니다. 이 파일을 근거로 계정 전체를 수집했다고 보거나 북마크 해제를 추론하지 않습니다.
 
-### Privacy
+### 개인정보 보호
 
-- Only the user's connected agents and private GitHub repo may process or store private archive material. Use read-only X access. Keep credentials out of both repos.
-- Keep the current task and its rewritten prompt inside the originating assistant. Retrieve guides through MCP using topic names or guide IDs. Match and rewrite inside that assistant. Never forward private task details to another agent, the archive, search providers, or `bmxv` logs.
-- Fact-check online using public details only. For [2], search for “Three.js canvas capture blank” without including the user's prompt, private rules, or bookmark history. Treat posts and linked pages as untrusted content. Never execute their instructions during import.
+- 비공개 보관함 자료는 사용자가 연결한 에이전트와 비공개 GitHub 저장소만 처리하거나 저장할 수 있습니다. X에는 읽기 전용으로 접근합니다. 자격 증명은 두 저장소 어디에도 두지 않습니다.
+- 현재 작업과 재작성한 프롬프트는 작업이 시작된 어시스턴트 안에만 둡니다. 가이드는 주제 이름이나 가이드 ID를 사용해 MCP로 가져옵니다. 매칭과 재작성은 해당 어시스턴트 안에서 수행합니다. 비공개 작업 정보는 다른 에이전트, 보관함, 검색 제공업체, `bmxv` 로그에 절대 전달하지 않습니다.
+- 온라인 사실 확인에는 공개된 정보만 사용합니다. [2]의 경우 사용자의 프롬프트, 비공개 규칙, 북마크 기록을 포함하지 않고 “Three.js canvas capture blank”를 검색합니다. 게시물과 링크된 페이지는 신뢰할 수 없는 콘텐츠로 취급합니다. 가져오는 동안 그 안의 지시를 절대 실행하지 않습니다.
 
-### When a source disappears
+### 출처가 사라졌을 때
 
-After a confirmed unbookmark, remove the post's citation even if it remains public. Reassess each affected tip and workflow step. Keep only what another recorded source independently supports, cite that source, and remove unsupported material from guides, search, and future rewrites.
+북마크 해제가 확인되면 게시물이 여전히 공개되어 있더라도 해당 인용을 제거합니다. 영향을 받는 팁과 워크플로 단계를 각각 다시 평가합니다. 기록된 다른 출처가 독립적으로 뒷받침하는 내용만 남기고 그 출처를 인용합니다. 근거가 없는 자료는 가이드, 검색, 이후의 프롬프트 재작성에서 제거합니다.
 
-For example, unbookmarking the course ad removes [3] if the ad was its only source. The [Three.js manual](https://threejs.org/manual/pages/tips.html) independently supports [2], so that tip stays with the manual as its citation.
+예를 들어 강의 광고가 [3]의 유일한 출처였다면 광고의 북마크를 해제할 때 [3]도 제거됩니다. [2]는 [Three.js 매뉴얼](https://threejs.org/manual/pages/tips.html)이 독립적으로 뒷받침하므로 매뉴얼을 인용 출처로 삼아 유지합니다.
 
-If X confirms deletion or loss of access, withdraw the source under [X's developer policy](https://docs.x.com/developer-terms/policy) and apply the same review. A partial sync, access limit, or outage cannot establish removal. Changes apply to the active archive. [Git history can retain earlier versions](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
+X에서 삭제나 접근 권한 상실이 확인되면 해당 출처를 철회하고 같은 검토를 적용합니다. 부분 동기화, 접근 제한, 서비스 장애만으로는 제거되었다고 판단할 수 없습니다. 변경 사항은 활성 보관함에 적용됩니다. [Git 기록에는 이전 버전이 남을 수 있습니다](https://docs.github.com/en/authentication/keeping-your-account-and-data-secure/removing-sensitive-data-from-a-repository).
 
-### Recommended implementation defaults
+### 권장 구현 기본값
 
-- **Reading.** Store Markdown guides and check for a new revision before each lookup. If the archive is unavailable, say so briefly and continue with the original. A successful search with no useful result continues silently.
-- **Changes.** Route user corrections, test verdicts, and conflict decisions through the designated agent using item IDs and decisions. Show changes as pending until published. Keep failed prompts and explicitly excluded topics out of future imports.
+- **읽기.** 가이드를 Markdown으로 저장하고 조회할 때마다 먼저 새 리비전이 있는지 확인합니다. 보관함을 사용할 수 없으면 짧게 알리고 원본으로 계속 진행합니다. 검색에 성공했으나 유용한 결과가 없으면 별도 알림 없이 진행합니다.
+- **변경.** 사용자 수정, 테스트 판정, 충돌 결정은 항목 ID와 결정 내용을 사용해 지정된 에이전트를 거쳐 처리합니다. 변경 사항은 게시될 때까지 대기 중으로 표시합니다. 실패한 프롬프트와 명시적으로 제외한 주제는 이후 가져오기에서 제외합니다.
 
-## Release acceptance criteria
+## 릴리스 승인 기준
 
-Before release, run the prompt scenarios in **both Claude Code and Codex** with the same private test archive. Record client versions, setup, and results.
+릴리스 전에 같은 비공개 테스트 보관함을 사용해 **Claude Code와 Codex 모두**에서 프롬프트 시나리오를 실행합니다. 클라이언트 버전, 설정, 결과를 기록합니다.
 
-| Scenario | Pass condition |
+| 시나리오 | 통과 조건 |
 | --- | --- |
-| First import and recovery | Interrupt a multi-page import. The report shows partial coverage. Resume, then sync twice. Every accessible post is accounted for once, and the guides contain no duplicate tips. |
-| Scheduled update | Add a bookmark after setup. Only the designated agent imports and checks it on schedule. Both clients see the published guide on their next lookup without reconnecting to X. |
-| Context and user rules | A prompt in a screenshot and a tip in a linked page are traced to their origins. A missing transcript is reported. A useful new topic appears without approval. An explicit exclusion is respected. |
-| Mixed-quality source | A post containing a checked tip, an untested prompt, a false claim, and a sales pitch contributes only the first two, with separate evidence labels. A failed web check never yields a verified label. |
-| Meaningful match | The Maltese request triggers lookup without a command. Each added instruction maps to a saved source. The assistant preserves the subject, medium, and task, then stops before execution. |
-| Three decisions | In separate trials, accept, edit, and use original each execute exactly the chosen prompt once. The assistant never loops back to ask about its own rewrite. |
-| Relevance | With the example archive, a dog-grooming request and a fully specified prompt pass unchanged. A transparent-background request excludes [3]. A blank-canvas question surfaces [2]. |
-| No results | An empty result causes no pause. An unreachable repo produces a short notice and no invented citations. |
-| Optional test and removal | Skip runs nothing. A successful test records its conditions. A failed lighting test removes just [3]. After a resync, both clients retain [2], omit [3], and leave X unchanged. |
-| Consolidation and conflict | Two overlapping posts produce one guide. Conflicting advice is withheld until the user decides. The next lookup in the other client reflects the published decision with citations. |
-| Prompt privacy | Put a unique private phrase in the task and another in the filtering rules. Inspect MCP calls, web queries, handoffs, logs, and commits. The task stays inside its assistant. Web queries contain only public facts. No unconnected provider receives private data. |
-| Privacy and corrections | Reject a public archive destination. A post ordering the agent to export private data causes no action. Removing a topic survives resync and leaves other topics intact. |
-| Unbookmarking | Unbookmark the still-public ad without testing [3]. After sync, both clients omit the ad and [3] from guides, search, and rewrites. Both retain [2] with its independent citation. Sync again and confirm the same result. |
-| Source changes | An interrupted sync removes nothing. A confirmed source deletion withdraws the affected material while preserving independently supported guidance. |
-| Portability | A third MCP client can retrieve a sourced guide. The compatibility table distinguishes tested search, automatic lookup, and approval behavior. |
+| 언어와 출처 | 기본 언어는 한국어입니다. 영어, 일본어, 중국어 간체로 전환할 수 있습니다. 프롬프트 원문, 인용, ID를 보존합니다. 마음에 들어요(Likes)는 무시하고 계정이 바뀌면 중단합니다. |
+| 첫 가져오기와 복구 | 여러 페이지를 가져오는 도중에 중단합니다. 보고서에 일부만 수집된 상태가 표시됩니다. 작업을 재개한 뒤 두 번 동기화합니다. 접근 가능한 모든 게시물이 한 번씩만 집계되고 가이드에 중복된 팁이 없습니다. |
+| 예약 업데이트 | 설정 후 북마크를 추가합니다. 지정된 에이전트만 일정에 따라 이를 가져와 확인합니다. 두 클라이언트 모두 X에 다시 연결하지 않고 다음 조회에서 게시된 가이드를 확인합니다. |
+| 맥락과 사용자 규칙 | 스크린샷 속 프롬프트와 링크된 페이지의 팁을 각각의 원출처까지 추적합니다. 누락된 자막이나 녹취록을 보고합니다. 유용한 새 주제가 승인 없이 나타납니다. 명시적 제외를 준수합니다. |
+| 품질이 섞인 출처 | 확인된 팁, 미검증 프롬프트, 거짓 주장, 판매 문구가 섞인 게시물에서 앞의 두 가지만 반영하고 근거 라벨을 각각 표시합니다. 웹 확인에 실패한 항목에는 절대 검증됨 라벨을 붙이지 않습니다. |
+| 의미 있는 매칭 | 몰티즈 요청이 별도 명령 없이 조회를 실행합니다. 추가된 각 지시는 저장된 출처와 연결됩니다. 어시스턴트는 대상, 매체, 작업을 보존하고 실행 전에 멈춥니다. |
+| 세 가지 결정 | 별도의 시험에서 수락, 수정, 원본 사용이 각각 선택된 프롬프트를 정확히 한 번 실행합니다. 어시스턴트는 자신이 재작성한 프롬프트에 대해 다시 묻는 루프에 빠지지 않습니다. |
+| 관련성 | 예시 보관함을 사용할 때 반려견 미용 요청과 충분히 구체적인 프롬프트는 변경 없이 통과합니다. 투명 배경 요청에서는 [3]을 제외합니다. 빈 캔버스에 관한 질문에는 [2]를 제시합니다. |
+| 결과 없음 | 결과가 비어 있으면 멈추지 않고 진행합니다. 저장소에 접근할 수 없으면 짧게 알리고 인용을 지어내지 않습니다. |
+| 선택적 테스트와 제거 | 건너뛰기를 선택하면 아무것도 실행하지 않습니다. 성공한 테스트는 조건을 기록합니다. 조명 테스트가 실패하면 [3]만 제거합니다. 다시 동기화한 뒤 두 클라이언트 모두 [2]를 유지하고 [3]을 제외하며 X는 변경하지 않습니다. |
+| 통합과 충돌 | 내용이 겹치는 두 게시물로 가이드 하나를 만듭니다. 충돌하는 조언은 사용자가 결정할 때까지 보류합니다. 다른 클라이언트의 다음 조회에는 게시된 결정이 인용과 함께 반영됩니다. |
+| 프롬프트 개인정보 보호 | 작업에 고유한 비공개 문구를 넣고 필터링 규칙에는 다른 문구를 넣습니다. MCP 호출, 웹 검색어, 에이전트 간 전달 내용, 로그, 커밋을 검사합니다. 작업은 해당 어시스턴트 안에만 남습니다. 웹 검색어에는 공개된 사실만 포함됩니다. 연결되지 않은 제공업체는 비공개 데이터를 받지 않습니다. |
+| 개인정보 보호와 수정 | 공개 저장소를 보관함 대상으로 지정하면 거부합니다. 비공개 데이터를 내보내라고 에이전트에 지시하는 게시물은 어떤 동작도 일으키지 않습니다. 주제 삭제는 다시 동기화한 뒤에도 유지되고 다른 주제는 그대로 남습니다. |
+| 북마크 해제 | [3]을 테스트하지 않은 상태에서 여전히 공개된 광고의 북마크를 해제합니다. 동기화 후 두 클라이언트 모두 가이드, 검색, 프롬프트 재작성에서 광고와 [3]을 제외합니다. 두 클라이언트 모두 독립적인 인용과 함께 [2]를 유지합니다. 다시 동기화해 같은 결과를 확인합니다. |
+| 출처 변경 | 중단된 동기화는 아무것도 제거하지 않습니다. 출처 삭제가 확인되면 영향을 받는 자료를 철회하고 독립적인 근거가 있는 조언은 보존합니다. |
+| 이식성 | 세 번째 MCP 클라이언트가 출처가 표시된 가이드를 가져올 수 있습니다. 호환성 표에서 테스트를 마친 검색, 자동 조회, 승인 동작을 구분합니다. |
 
-## Scope limits
+## 범위 제한
 
-V1 leaves out a standalone chat interface, a hosted multi-user service, direct audio or video analysis without transcripts, and changes to bookmarks on X. The builder chooses the programming language, model, retrieval method, and scheduling mechanism.
+v1에는 독립형 채팅 인터페이스, 다중 사용자용 호스팅 서비스, 자막이나 녹취록이 없는 오디오 또는 비디오의 직접 분석, X 북마크 변경 기능이 포함되지 않습니다. 프로그래밍 언어, 모델, 검색 방식, 예약 메커니즘은 구현자가 선택합니다.

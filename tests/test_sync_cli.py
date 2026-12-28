@@ -12,7 +12,7 @@ from bmxv.archive import Archive, Batch
 
 REPO = "alice/BookmarXiv-archive"
 CANARY = "private-user-canary"
-OWNER = "1234"
+OWNER = "@reader"
 
 
 def blob(text):
@@ -58,18 +58,18 @@ def test_native_connector_handoff_saves_zero_tip_progress_and_resumes(remote, mo
     assert invoke(monkeypatch, "--request") == 0
     req = json.loads(capsys.readouterr().out)
     assert req["rules"] == CANARY and req["cursor"] is None and req["known"] == []
-    page = {"account": OWNER, "base": req["base"], "cursor": None, "next_cursor": "private-next",
+    page = {"account": OWNER, "base": req["base"], "cursor": None, "next_cursor": "after:42",
             "ids": ["42"], "skipped": ["42"]}
     assert invoke(monkeypatch, "--apply", data=page) == 0
     assert invoke(monkeypatch, "--apply", data=page) == 0
     assert len(commits) == 1
     assert invoke(monkeypatch, "--status") == 0
     result = capsys.readouterr()
-    assert CANARY not in result.out + result.err and "private-next" not in result.out + result.err
+    assert CANARY not in result.out + result.err and "after:42" not in result.out + result.err
     assert json.loads(result.out.splitlines()[-1])["phase"] == "in_progress"
     assert invoke(monkeypatch, "--request") == 0
     request = json.loads(capsys.readouterr().out)
-    assert request["cursor"] == "private-next" and request["known"] == ["42"]
+    assert request["cursor"] == "after:42" and request["known"] == ["42"]
     assert invoke(monkeypatch, "--apply", data={**page, "base":request["base"], "cursor":request["cursor"],
                                                 "next_cursor":None, "ids":["43"], "skipped":["43"]}) == 0
     status = json.loads(capsys.readouterr().out)
@@ -84,7 +84,7 @@ def test_agent_executes_all_pages_and_retries_only_the_uncommitted_page(remote, 
         calls.append(request["cursor"])
         if len(calls) == 2:
             raise sources.SourceError("Agent unavailable")
-        key, cursor = ("99", None) if request["cursor"] else ("42", "p2")
+        key, cursor = ("99", None) if request["cursor"] else ("42", "after:42")
         return {"account": OWNER, "ids": [key], "skipped": [key],
                 "cursor": request["cursor"], "base": request["base"], "next_cursor": cursor}
 
@@ -92,32 +92,8 @@ def test_agent_executes_all_pages_and_retries_only_the_uncommitted_page(remote, 
     assert invoke(monkeypatch, "--agent", "my-agent", "--format", "json") == 1
     assert len(commits) == 1
     assert invoke(monkeypatch, "--agent", "my-agent") == 0
-    assert calls == [None, "p2", "p2"] and len(commits) == 2
+    assert calls == [None, "after:42", "after:42"] and len(commits) == 2
     assert json.loads(capsys.readouterr().out.splitlines()[-1])["seen"] == 2
-
-
-def test_direct_x_api_never_rechecks_unchanged_rows_or_persists_raw_content(remote, monkeypatch, capsys):
-    commits, _ = remote
-    monkeypatch.setenv("BMXV_X_TOKEN", "token-canary")
-    pages = []
-    received = []
-
-    def fetch(token, cursor, *, page_size):
-        pages.append((cursor, page_size))
-        yield {"data": [{"id":"80", "text":"raw-canary"}], "meta": {}, "includes": {}, "account":OWNER}
-
-    def review(command, request):
-        received.append(request["bookmarks"]["data"])
-        return {"skipped": ["80"]}
-
-    monkeypatch.setattr(sources, "x_pages", fetch)
-    monkeypatch.setattr(runner, "invoke", review)
-    for _ in range(2):
-        assert invoke(monkeypatch, "--x-api", "--page-size", "5", "--agent", "read-only") == 0
-    assert pages == [(None, 5)] * 2
-    assert received == [[{"id":"80", "text":"raw-canary"}]]
-    output = capsys.readouterr()
-    assert all(s not in str(commits) + output.out + output.err for s in ("raw-canary", "token-canary"))
 
 
 def test_watch_interval_travels_in_the_private_checkpoint(remote, monkeypatch):
@@ -129,7 +105,7 @@ def test_watch_interval_travels_in_the_private_checkpoint(remote, monkeypatch):
 
     monkeypatch.setattr(runner, "loop", one_tick)
     monkeypatch.setattr(runner, "invoke", lambda cmd, req: {
-        "base": req["base"], "account": OWNER, "cursor": None, "next_cursor": None, "ids": []})
+        "base": req["base"], "account": OWNER, "cursor": None, "next_cursor": None, "ids": [], "empty_confirmed": True})
     assert invoke(monkeypatch, "--every", "65", "--agent", "program") == 0
     assert invoke(monkeypatch, "--watch", "--agent", "program") == 0
     assert intervals == [65, 65]
@@ -143,7 +119,7 @@ def test_second_scheduled_scan_picks_up_a_new_bookmark_without_reimporting_the_f
 import json, sys
 r = json.load(sys.stdin)
 ids = ["10"] if not r["known"] else ["11", "10"]
-result = {"base": r["base"], "cursor": r["cursor"], "account": "42",
+result = {"base": r["base"], "cursor": r["cursor"], "account": "@reader",
           "next_cursor": None, "ids": ids, "tips": []}
 for key in set(ids) - set(r["known"]):
     url = "https://x.com/example/status/" + key
@@ -201,7 +177,7 @@ def test_rules_change_identifies_existing_tips_for_rereview(remote, monkeypatch,
     source = "https://x.com/author/status/42"
     tip = {"id": "side", "topic": "lights", "text": "Use side lighting.", "status": "untested",
            "checked": "2026-12-01", "sources": [source], "locations": {source: "Figure 2"}}
-    page = {"account": OWNER, "base": "0" * 40, "cursor": None, "next_cursor": "next",
+    page = {"account": OWNER, "base": "0" * 40, "cursor": None, "next_cursor": "after:42",
             "ids": ["42"], "tips": [tip]}
     assert invoke(monkeypatch, "--apply", data=page) == 0
     saved["object"]["text"] = saved["object"]["text"].replace(CANARY, "new rules")
@@ -217,7 +193,7 @@ def test_confirmed_unbookmark_clears_checkpoint_and_allows_rebookmark(remote, mo
     source = "https://x.com/creator/status/10"
     tip = {"id": "frame", "topic": "video", "text": "Try a grid.", "status": "untested",
            "checked": "2026-12-01", "sources": [source], "locations": {source: "Figure 2"}}
-    page = {"account": OWNER, "base": "0" * 40, "cursor": None, "next_cursor": "page-2",
+    page = {"account": OWNER, "base": "0" * 40, "cursor": None, "next_cursor": "after:11",
             "ids": ["10", "11"], "tips": [tip], "skipped": ["11"], "gaps": {"10": ["quote"]}}
     assert invoke(monkeypatch, "--apply", data=page) == 0
     removal = Batch(removed=["https://x.com/renamed/status/10"])
@@ -227,39 +203,134 @@ def test_confirmed_unbookmark_clears_checkpoint_and_allows_rebookmark(remote, mo
     assert source not in commits[-1]["BookmarXiv.md"] + commits[-1][".bmxv/archive.json"]
     assert invoke(monkeypatch, "--request") == 0
     request = json.loads(capsys.readouterr().out.splitlines()[-1])
-    assert request["known"] == ["11"] and request["cursor"] == "page-2"
+    assert request["known"] == ["11"] and request["cursor"] == "after:11"
 
 
-def test_direct_curator_only_receives_and_can_cite_new_rows(remote, monkeypatch, capsys):
+def captured(tmp_path, handle="@Reader"):
+    path = tmp_path / "input.json"
+    path.write_text(json.dumps({"format": "bmxv-capture-1", "account": handle, "posts": [
+        {"url": f"https://x.com/tips/status/{i}", "text": f"private-text-{i}"} for i in (11, 12, 13)
+    ]}))
+    return str(path)
+
+
+def test_review_capture_resumes_skips_known_and_redacts_source(remote, tmp_path, monkeypatch, capsys):
     commits, _ = remote
-    monkeypatch.setenv("BMXV_X_TOKEN", "token")
-    initial = {"account": OWNER, "base": "0" * 40, "cursor": None, "next_cursor": None,
-               "ids": ["1"], "skipped": ["1"]}
-    assert invoke(monkeypatch, "--apply", data=initial) == 0
-    known = {"id": "1", "author_id": "10", "text": "old-post"}
-    new = {"id": "2", "author_id": "20", "attachments": {"media_keys": ["m2"]},
-           "referenced_posts": [{"id": "3", "type": "quoted"}]}
-    includes = {"users": [{"id": "10"}, {"id": "20"}], "media": [{"media_key": "m1"}, {"media_key": "m2"}],
-                "posts": [{"id": "3"}, {"id": "4"}]}
-    accounts = iter(["4567", OWNER, OWNER])
+    src = captured(tmp_path)
+    calls = []
 
-    def fetch(*args, **kwargs):
-        yield {"account": next(accounts), "meta": {}, "data": [known, new], "includes": includes}
+    def agent(cmd, request):
+        assert request["language"] == "ko"
+        assert "rules" in request and len(request["bookmarks"]) <= 2
+        assert "known" not in request and "account" not in request
+        calls.append([b["url"].split("/")[-1] for b in request["bookmarks"]])
+        if len(calls) == 2:
+            raise sources.SourceError("Curator command failed or timed out")
+        return {"skipped": calls[-1]}
 
-    received = []
-
-    def agent(command, request):
-        received.append(request)
-        return {"skipped": ["1", "2"] if len(received) == 1 else ["2"]}
-
-    monkeypatch.setattr(sources, "x_pages", fetch)
     monkeypatch.setattr(runner, "invoke", agent)
-    args = ("--x-api", "--agent", "agent")
-    assert invoke(monkeypatch, *args) == 1 and not received
-    assert invoke(monkeypatch, *args) == 1 and len(commits) == 1
-    request = received[0]
-    assert not request.keys() & {"base", "account", "cursor", "known"}
-    assert request["bookmarks"] == {"data": [new], "includes": {
-        "users": [{"id": "20"}], "media": [{"media_key": "m2"}], "posts": [{"id": "3"}]}}
+    args = ("--capture", src, "--page-size", "2", "--agent", "program")
+    assert invoke(monkeypatch, *args) == 1
     assert invoke(monkeypatch, *args) == 0
-    assert json.loads(capsys.readouterr().out.splitlines()[-1])["skipped"] == 2
+    assert invoke(monkeypatch, *args) == 0
+    assert calls == [["11", "12"], ["13"], ["13"]] and len(commits) == 2
+    output = capsys.readouterr()
+    assert "private-text" not in output.out + output.err + str(commits)
+    report = json.loads(output.out.splitlines()[-1])
+    assert report["seen"] == 3 and report["scope"] == "capture" and report["last_complete"] is None
+    captured(tmp_path, "@unrelated")
+    before = len(commits)
+    assert invoke(monkeypatch, *args) == 1
+    assert len(commits) == before and len(calls) == 3
+
+
+def test_capture_requires_explicit_legacy_owner_and_checks_page(remote, tmp_path, monkeypatch, capsys):
+    commits, saved = remote
+    seed = {"account": OWNER, "base": "0" * 40, "cursor": None, "next_cursor": None,
+            "ids": ["11"], "skipped": ["11"]}
+    assert invoke(monkeypatch, "--apply", data=seed) == 0
+    legacy = json.loads(saved["syncFile"]["text"])
+    legacy.pop("scope")
+    saved["syncFile"] = blob(json.dumps(legacy | {"account": "1234"}))
+    path = captured(tmp_path)
+    args = ("--capture", path, "--page-size", "2")
+    assert invoke(monkeypatch, *args, "--request") == 1
+    assert invoke(monkeypatch, *args, "--owner", "@wrong", "--request") == 1
+    args += ("--owner", "@reader")
+    assert invoke(monkeypatch, *args, "--request") == 0
+    r = json.loads(capsys.readouterr().out.splitlines()[-1])
+    assert len(r["bookmarks"]) == 1 and r["bookmarks"][0]["text"] == "private-text-12"
+    assert r["page"]["ids"] == ["11", "12"] and r["page"]["account"] == "@reader"
+    page = r["page"] | {"skipped": ["12"]}
+    assert invoke(monkeypatch, *args, "--apply", data=page | {"next_cursor": None}) == 1
+    assert invoke(monkeypatch, *args, "--apply", data=page) == 0
+    assert len(commits) == 2
+    assert invoke(monkeypatch, "--request") == 1
+    assert invoke(monkeypatch, "--request", "--restart") == 0
+    assert json.loads(capsys.readouterr().out.splitlines()[-1])["account"] == "@reader"
+    original = json.loads(open(path).read())
+    original["posts"][0]["text"] = "Updated"
+    with open(path, "w") as stream:
+        json.dump(original, stream)
+    assert invoke(monkeypatch, "--request", "--capture", path) == 1
+    assert len(commits) == 2
+
+
+def test_browser_review_instructions_with_localized_request(remote, monkeypatch, capsys):
+    for lang in ("ko", "en", "ja", "zh"):
+        assert invoke(monkeypatch, "--request", "--lang", lang) == 0
+        req = json.loads(capsys.readouterr().out)
+        assert req["language"] == lang and "https://x.com/i/bookmarks" in req["instructions"]
+        assert "BMXV_X_TOKEN" not in str(req)
+
+def test_single_capture_cannot_be_applied_as_a_live_scan_or_after_edit(remote, tmp_path, monkeypatch, capsys):
+    commits, _ = remote
+    path = captured(tmp_path)
+    assert invoke(monkeypatch, "--request", "--capture", path) == 0
+    page = json.loads(capsys.readouterr().out)["page"]
+    assert page["next_cursor"] is None
+    response = page | {"skipped": page["ids"]}
+    assert invoke(monkeypatch, "--apply", data=response) == 1
+    with open(path) as stream:
+        changed = json.load(stream)
+    changed["posts"][0]["text"] = "replacement"
+    with open(path, "w") as stream:
+        json.dump(changed, stream)
+    assert invoke(monkeypatch, "--apply", "--capture", path, data=response) == 1
+    assert commits == []
+
+
+def test_legacy_cursor_must_be_restarted_and_owner_confirmed(remote, monkeypatch, capsys):
+    commits, saved = remote
+    page = {"account": OWNER, "base": "0" * 40, "cursor": None, "next_cursor": "after:11",
+            "ids": ["11"], "skipped": ["11"]}
+    assert invoke(monkeypatch, "--apply", data=page) == 0
+    legacy = json.loads(saved["syncFile"]["text"])
+    saved["syncFile"] = blob(json.dumps(legacy | {"account": "1234"}))
+    assert invoke(monkeypatch, "--request") == 1
+    assert invoke(monkeypatch, "--request", "--owner", "@reader") == 1
+    assert invoke(monkeypatch, "--request", "--owner", "@reader", "--restart") == 0
+    req = json.loads(capsys.readouterr().out.splitlines()[-1])
+    assert req["account"] == OWNER and req["cursor"] is None
+    assert len(commits) == 1
+
+
+@pytest.mark.parametrize("bad", [
+    {"next_cursor": "capture:abc:1"}, {"next_cursor": "after:41"}, {"account": "1234"},
+    {"ids": [], "skipped": []}, {"ids": [], "skipped": [], "empty_confirmed": "yes"},
+])
+def test_browser_page_requires_handle_valid_cursor_and_confirmed_empty(remote, monkeypatch, bad):
+    page = {"account": OWNER, "base": "0" * 40, "cursor": None, "next_cursor": None,
+            "ids": ["11"], "skipped": ["11"]}
+    assert invoke(monkeypatch, "--apply", data=page | bad) == 1
+    assert not remote[0]
+
+
+def test_curator_program_keeps_its_own_language_flags(remote, monkeypatch):
+    def agent(cmd, request):
+        assert cmd == ["program", "--lang", "en", "--help"]
+        assert request["language"] == "zh"
+        return {"account": OWNER, "base": request["base"], "cursor": None, "next_cursor": None,
+                "ids": ["12"], "skipped": ["12"]}
+    monkeypatch.setattr(runner, "invoke", agent)
+    assert invoke(monkeypatch, "--lang", "zh", "--agent", "program", "--lang", "en", "--help") == 0

@@ -4,63 +4,97 @@ import argparse
 import json
 import os
 import sys
-from importlib.resources import files
 from pathlib import Path
 
 from pydantic import ValidationError
 
 from . import sources
+from .i18n import LANGUAGES, document, language, tr
 from .archive import Archive, Batch, apply, decide, guide, visible
 from .preview import CHOICES, EXAMPLE_PROMPT, preview, read_prompt
 from .store import example, read, update
 
 
+class Parser(argparse.ArgumentParser):
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, allow_abbrev=False, add_help=False, **kwargs)
+        self._positionals.title = tr("positional arguments")
+        self._optionals.title = tr("options")
+        self.add_argument("-h", "--help", action="help", help=tr("show this help message and exit"))
+
+    def format_help(self):
+        return super().format_help().replace("usage:", tr("usage:"), 1)
+
+    def error(self, message):
+        if language.get() == "en":
+            super().error(message)
+        self.exit(2, tr("Invalid arguments. Run {prog} --help.", prog=self.prog) + "\n")
+
+
+def _arguments(default):
+    # Only parse our own flags. The curator may have its own --lang and --help.
+    argv = sys.argv[1:]
+    stop = next((i for i, arg in enumerate(argv) if arg in ("--agent", "--")), len(argv))
+    pre = Parser(prog="bmxv")
+    pre.add_argument("--lang", default=default)
+    before = argv[:stop]
+    flags = [arg for arg in before if arg not in ("-h", "--help")]
+    lang = pre.parse_known_args(flags)[0].lang
+    if lang not in LANGUAGES:
+        pre.exit(2, tr("Use --lang ko, en, ja or zh.") + "\n")
+    return lang
+
+
 def parse_args():
-    parser = argparse.ArgumentParser(prog="bmxv", description="BookmarXiv • your private library of cited tips")
+    parser = Parser(prog="bmxv", description=tr("BookmarXiv • your private library of cited tips"))
+    parser.add_argument("--lang", choices=LANGUAGES, help=tr("output language (default ko, or BMXV_LANG)"))
     location = parser.add_mutually_exclusive_group()
     location.add_argument("--archive", type=Path, default=os.getenv("BMXV_ARCHIVE") or None,
-                          help="opt in to a local file (or set BMXV_ARCHIVE)")
+                          help=tr("opt in to a local file (or set BMXV_ARCHIVE)"))
     location.add_argument("--repo", metavar="OWNER/PRIVATE",
-                          help="override the default private GitHub repo YOUR_LOGIN/BookmarXiv-archive")
+                          help=tr("override the default private GitHub repo YOUR_LOGIN/BookmarXiv-archive"))
     commands = parser.add_subparsers(dest="command", required=True)
-    commands.add_parser("init", help="create or check your private archive")
-    commands.add_parser("curator", help="print the instructions for your designated agent")
-    sync = commands.add_parser("sync", help="check, resume or run a private GitHub bookmark sync")
+    commands.add_parser("init", help=tr("create or check your private archive"))
+    commands.add_parser("curator", help=tr("print the instructions for your designated agent"))
+    sync = commands.add_parser("sync", help=tr("check, resume or run a private GitHub bookmark sync"))
     mode = sync.add_mutually_exclusive_group()
-    mode.add_argument("--status", action="store_true", help="show progress without private details (default)")
-    mode.add_argument("--request", action="store_true", help="print the private request for a connected curator")
-    mode.add_argument("--apply", action="store_true", help="commit one reviewed page from stdin")
-    mode.add_argument("--agent", nargs=argparse.REMAINDER, help="trusted curator program and arguments, placed last")
-    sync.add_argument("--restart", action="store_true", help="restart an expired cursor from the top")
-    sync.add_argument("--x-api", action="store_true", help="read X directly with a user token and send new posts to --agent")
-    sync.add_argument("--page-size", type=int, help="bookmarks per page, 1–100 (default 10, up to 100 for --apply)")
+    mode.add_argument("--status", action="store_true", help=tr("show progress without private details (default)"))
+    mode.add_argument("--request", action="store_true", help=tr("print the private request for a connected curator"))
+    mode.add_argument("--apply", action="store_true", help=tr("commit one reviewed page from stdin"))
+    mode.add_argument("--agent", nargs=argparse.REMAINDER, help=tr("trusted curator program and arguments, placed last"))
+    sync.add_argument("--restart", action="store_true", help=tr("restart an expired cursor from the top"))
+    sync.add_argument("--capture", metavar="FILE", help=tr("read a saved bookmark capture instead of opening X"))
+    sync.add_argument("--owner", metavar="@HANDLE", help=tr("confirm your signed-in X handle when migrating an older archive"))
+    sync.add_argument("--page-size", type=int, help=tr("bookmarks per page, 1–100 (default 10, up to 100 for --apply)"))
     schedule = sync.add_mutually_exclusive_group()
-    schedule.add_argument("--every", type=int, metavar="MINUTES", help="repeat in the foreground and save the interval")
-    schedule.add_argument("--watch", action="store_true", help="repeat at the previously saved interval")
-    rules = commands.add_parser("rules", help="read or update the curator's private filtering rules")
+    schedule.add_argument("--every", type=int, metavar="MINUTES", help=tr("repeat in the foreground and save the interval"))
+    schedule.add_argument("--watch", action="store_true", help=tr("repeat at the previously saved interval"))
+    rules = commands.add_parser("rules", help=tr("read or update the curator's private filtering rules"))
     edit = rules.add_mutually_exclusive_group()
-    edit.add_argument("--set", action="store_true", help="replace filtering rules from stdin")
-    edit.add_argument("--clear", action="store_true", help="clear saved filtering rules")
-    demo = commands.add_parser("demo", help="try a cited rewrite using fictional bookmarks, offline")
-    demo.add_argument("prompt", nargs="?", default=EXAMPLE_PROMPT, help="optional example task")
-    live = commands.add_parser("preview", help="match a task from stdin against the selected archive")
+    edit.add_argument("--set", action="store_true", help=tr("replace filtering rules from stdin"))
+    edit.add_argument("--clear", action="store_true", help=tr("clear saved filtering rules"))
+    demo = commands.add_parser("demo", help=tr("try a cited rewrite using fictional bookmarks, offline"))
+    demo.add_argument("prompt", nargs="?", default=tr(EXAMPLE_PROMPT), help=tr("optional example task"))
+    live = commands.add_parser("preview", help=tr("match a task from stdin against the selected archive"))
     for cmd in (demo, live):
-        cmd.add_argument("--choice", choices=CHOICES)
-    commands.add_parser("schema", help="show the JSON format for a reviewed batch")
-    x = commands.add_parser("x", help="read one private X bookmark page as JSON for the curator")
-    x.add_argument("--cursor", help="resume from meta.next_token")
-    x.add_argument("--page-size", type=int, default=100, help="request 1 to 100 posts per page")
-    x.add_argument("--all", action="store_true", help="read remaining pages, one JSON object per line")
-    commands.add_parser("import", help="apply a reviewed batch").add_argument("file", help="JSON path or - for stdin")
-    commands.add_parser("topics", help="list visible topics")
-    commands.add_parser("show", help="read a cited guide").add_argument("topic")
-    commands.add_parser("review", help="list untested prompts and conflicts")
-    decision = commands.add_parser("decide", help="record your choice for a tip or topic")
+        cmd.add_argument("--choice", choices=CHOICES, help=tr("accept, edit or keep the original"))
+    commands.add_parser("schema", help=tr("show the JSON format for a reviewed batch"))
+    capture = commands.add_parser("capture", help=tr("read a saved bookmarks page locally and print only the bookmark data"))
+    capture.add_argument("file", help=tr("saved HTML or BookmarXiv JSON file, or - for stdin"))
+    commands.add_parser("import", help=tr("apply a reviewed batch")).add_argument("file", help=tr("JSON path or - for stdin"))
+    commands.add_parser("topics", help=tr("list visible topics"))
+    commands.add_parser("show", help=tr("read a cited guide")).add_argument("topic")
+    commands.add_parser("review", help=tr("list untested prompts and conflicts"))
+    decision = commands.add_parser("decide", help=tr("record your choice for a tip or topic"))
     decision.add_argument("action", choices=["pass", "fail", "choose", "remove-topic"])
-    decision.add_argument("key", help="tip ID, or topic for remove-topic")
-    for name, purpose in (("mcp", "serve over stdio"), ("claude", "open Claude Code"), ("codex", "open Codex")):
-        client = commands.add_parser(name, help=purpose + " with read-only guides")
-        client.add_argument("--demo", action="store_true", help="use fictional bookmarks")
+    decision.add_argument("key", help=tr("tip ID, or topic for remove-topic"))
+    clients = {"mcp": "serve read-only guides over stdio", "claude": "open Claude Code with read-only guides",
+               "codex": "open Codex with read-only guides"}
+    for name, purpose in clients.items():
+        client = commands.add_parser(name, help=tr(purpose))
+        client.add_argument("--demo", action="store_true", help=tr("use fictional bookmarks"))
+    for cmd in commands.choices.values():
+        cmd.add_argument("--lang", choices=LANGUAGES, help=argparse.SUPPRESS)
     return parser.parse_args()
 
 
@@ -69,37 +103,19 @@ def load_batch(file: str) -> Batch:
     return Batch.model_validate_json(raw)
 
 
-def read_x(args):
-    token = sources.x_token()
-    count = partial = 0
-    try:
-        for page in sources.x_pages(token, args.cursor, page_size=args.page_size):
-            page.pop("account")
-            print(json.dumps(page), flush=True)
-            count += len(page["data"])
-            partial += page.get("partial_errors", 0)
-            if not args.all:
-                break
-    except (ValueError, OSError) as exc:
-        print(f"X read incomplete after {count} posts. {exc}. Keep the last good cursor.", file=sys.stderr)
-        return 1
-    if partial:
-        print(f"X coverage incomplete. Posts read: {count}. Partial errors: {partial}.", file=sys.stderr)
-        return 1
-    return 0
-
-
 def run(args):
     if args.command == "curator":
-        print(files("bmxv").joinpath("CURATOR.md").read_text(encoding="utf-8"), end="")
+        print(document("CURATOR"), end="")
         return
     if args.command == "demo":
         return preview(example(), args.prompt, args.choice)
     if args.command == "schema":
         print(json.dumps(Batch.model_json_schema(), indent=2))
         return
-    if args.command == "x":
-        return read_x(args)
+    if args.command == "capture":
+        from .capture import read_capture
+        print(read_capture(args.file).model_dump_json())
+        return
     path = args.archive.expanduser().absolute() if args.archive and not args.repo else None
     repo = args.repo
     if not path and not repo and not getattr(args, "demo", False):
@@ -110,20 +126,22 @@ def run(args):
     if args.command == "init":
         if repo:
             sources.remote(repo)
-            print(f"Private archive ready at https://github.com/{repo}")
+            print(tr("Private archive ready at {url}", url=f"https://github.com/{repo}"))
         else:
             update(path, lambda current: current)
-            print("Local archive ready.")
+            print(tr("Local archive ready."))
         return
     if args.command in {"claude", "codex"}:
         from .clients import command
         argv = command(args.command, path, args.demo, repo)
-        os.environ.pop("BMXV_X_TOKEN", None)
-        os.environ.pop("BMXV_X_TOKEN_FILE", None)
+        # Older installations may still export credentials.
+        for name in tuple(os.environ):
+            if name.startswith("BMXV_X_"):
+                os.environ.pop(name)
         try:
             return os.execvp(argv[0], argv)
         except FileNotFoundError:
-            print(f"Install {args.command} and sign in before launching it.", file=sys.stderr)
+            print(tr("Install {app} and sign in before launching it.", app=args.command), file=sys.stderr)
             return 1
 
     def load():
@@ -137,14 +155,15 @@ def run(args):
     if args.command == "import":
         batch = load_batch(args.file)
         if repo:
-            print(sources.publish(repo, batch))
+            print(tr(sources.publish(repo, batch)))
             return
         archive = update(path, lambda current: apply(current, batch))
-        print(f"Tips: {len(archive.tips)} · Topics: {len({t.topic for t in archive.tips.values()})}")
+        print(tr("Tips: {tips} · Topics: {topics}", tips=len(archive.tips),
+                 topics=len({t.topic for t in archive.tips.values()})))
         return
     if args.command == "decide" or (args.command == "rules" and (args.set or args.clear)):
         if args.command == "rules":
-            raw = None if args.clear else read_prompt("New filtering rules:").strip()
+            raw = None if args.clear else read_prompt(tr("New filtering rules")).strip()
             rules = Archive(rules=raw).rules
 
         def change(current):
@@ -153,10 +172,10 @@ def run(args):
             return decide(current, args.key, args.action)
 
         if repo:
-            print(sources.update(repo, change))
+            print(tr(sources.update(repo, change)))
         else:
             update(path, change)
-            print("Archive updated.")
+            print(tr("Archive updated."))
         return
     archive = load()
     match args.command:
@@ -169,32 +188,38 @@ def run(args):
             print(guide(archive, args.topic), end="")
         case "preview":
             if args.choice == "edit" and not sys.stdin.isatty():
-                raise ValueError("Editing needs an interactive terminal")
-            prompt = read_prompt("Task:").rstrip("\r\n")
+                raise sources.SourceError("Editing needs an interactive terminal")
+            prompt = read_prompt(tr("Task")).rstrip("\r\n")
             preview(archive, prompt, args.choice)
         case "review":
             for tip in archive.tips.values():
                 if tip.status in {"disputed", "untested"}:
-                    print(f"{tip.topic} / {tip.conflict or tip.status} / {tip.id}\n{tip.text}")
+                    print(f"{tip.topic} / {tip.conflict or tr(tip.status)} / {tip.id}\n{tip.text}")
                     print(*tip.sources, *tip.evidence, sep="\n", end="\n\n")
 
 
 def main():
+    default = os.getenv("BMXV_LANG") or "ko"
+    token = language.set(default if default in LANGUAGES else "ko")
     try:
+        language.set(_arguments(default))
         return run(parse_args()) or 0
     except sources.SourceError as exc:
-        print(f"{exc}.", file=sys.stderr)
+        print(tr(str(exc)), file=sys.stderr)
     except ValidationError as exc:
         issue = exc.errors(include_input=False, include_context=False, include_url=False)[0]
         loc = issue["loc"]
         where = ""
         if len(loc) > 1 and loc[0] == "tips" and isinstance(loc[1], int):
-            where = f" at tip {loc[1] + 1}"
-        print(f"Invalid archive or review batch{where} ({issue['type']}). Check bmxv schema.", file=sys.stderr)
+            where = tr(" at tip {number}", number=loc[1] + 1)
+        print(tr("Invalid archive or review batch{where} ({reason}). Check bmxv schema.",
+                 where=where, reason=issue["type"]), file=sys.stderr)
     except FileNotFoundError:
-        print("Missing input or archive. Try bmxv demo or import a reviewed batch.", file=sys.stderr)
+        print(tr("Missing input or archive. Try bmxv demo or import a reviewed batch."), file=sys.stderr)
     except (KeyError, ValueError, OSError, EOFError):
-        print("Cannot apply this request. Check the archive, ID and action.", file=sys.stderr)
+        print(tr("Cannot apply this request. Check the archive, ID and action."), file=sys.stderr)
     except KeyboardInterrupt:
         return 130
+    finally:
+        language.reset(token)
     return 1

@@ -27,7 +27,7 @@ def archive(tmp_path, monkeypatch):
 
 
 def run(*args, stdin=""):
-    command = [sys.executable, "-m", "bmxv", *map(str, args)]
+    command = [sys.executable, "-m", "bmxv", "--lang", "en", *map(str, args)]
     return subprocess.run(command, cwd=ROOT, input=stdin, capture_output=True, text=True, timeout=30)
 
 

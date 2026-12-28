@@ -1,25 +1,14 @@
-"""Read X bookmarks and publish the archive to a private GitHub repository."""
+"""Read and publish the archive in a private GitHub repository."""
 
 import json
-import os
 import re
-import stat
 import subprocess
 from base64 import b64encode
 from collections import Counter
-from collections.abc import Callable, Iterator
-
-import httpx
+from collections.abc import Callable
 
 from .archive import Archive, Batch, apply, guide, visible
 
-# https://docs.x.com/x-api/users/get-bookmarks lists authors and references as expansions.
-BOOKMARK_PARAMS = {
-    "post.fields": "created_at,conversation_id,note_post,article,entities,attachments",
-    "expansions": "author_id,referenced_posts,attachments.media_keys,article.media_entities",
-    "user.fields": "username",
-    "media.fields": "type,url,preview_image_url,alt_text",
-}
 GUIDE_HEADER = "# BookmarXiv\n\n<!-- bmxv:generated-guide; do not edit -->"
 SNAPSHOT = """
 query($owner: String!, $name: String!, $sync: Boolean!) {
@@ -46,118 +35,17 @@ class SourceError(ValueError):
     """A fixed diagnostic safe to print without exposing remote data."""
 
 
-def x_token() -> str:
-    """Read a user token, allowing an external secret store to rotate it between pages."""
-    if token := os.getenv("BMXV_X_TOKEN"):
-        return token
-    path = os.getenv("BMXV_X_TOKEN_FILE")
-    if not path:
-        raise SourceError("Set BMXV_X_TOKEN or BMXV_X_TOKEN_FILE, or use your agent's X connector")
-    try:
-        if os.path.isabs(path):
-            with os.fdopen(os.open(path, os.O_RDONLY | os.O_NONBLOCK), encoding="ascii") as stream:
-                info = os.fstat(stream.fileno())
-                if stat.S_ISREG(info.st_mode) and not info.st_mode & 0o077:
-                    if token := stream.read().rstrip("\r\n"):
-                        return token
-    except (OSError, UnicodeError):
-        pass
-    raise SourceError("BMXV_X_TOKEN_FILE must point to an absolute, private, readable token file")
-
-
-def _is_partial(payload: dict) -> bool:
-    """Check that errors are a nonempty array of objects alongside a data list."""
-    errors = payload["errors"]
-    return (
-        isinstance(payload.get("data"), list)
-        and isinstance(errors, list)
-        and bool(errors)
-        and all(isinstance(error, dict) for error in errors)
-    )
-
-
-def _decode(raw: bytes, source: str, partial: bool = False) -> dict:
+def _decode(raw: bytes) -> dict:
     """Decode an API response, rejecting failures without echoing their contents."""
     try:
         payload = json.loads(raw)
     except ValueError:
-        raise SourceError(f"{source} returned malformed JSON") from None
+        raise SourceError("GitHub returned malformed JSON") from None
     if not isinstance(payload, dict):
-        raise SourceError(f"{source} returned an unexpected response")
-    if "errors" in payload and not (partial and _is_partial(payload)):
-        raise SourceError(f"{source} reported errors")
+        raise SourceError("GitHub returned an unexpected response")
+    if "errors" in payload:
+        raise SourceError("GitHub reported errors")
     return payload
-
-
-def _x_get(
-    client: httpx.Client, path: str, params: dict | None = None, partial: bool = False
-) -> dict:
-    try:
-        response = client.get(f"https://api.x.com/2/users/{path}", params=params)
-    except httpx.HTTPError:
-        raise SourceError("X request failed") from None
-    if response.status_code == 401:
-        raise SourceError("X returned HTTP 401. Renew the read-only user token")
-    if response.status_code == 429:
-        raise SourceError("X rate limit reached (HTTP 429). Retry later")
-    if response.status_code == 400 and params and "pagination_token" in params:
-        raise SourceError("X rejected the request (HTTP 400). For an expired cursor, use sync --restart")
-    if response.status_code != 200:
-        raise SourceError(f"X returned HTTP {response.status_code}")
-    return _decode(response.content, "X", partial)
-
-
-def _is_post(post: object) -> bool:
-    post_id = post.get("id") if isinstance(post, dict) else None
-    return isinstance(post_id, str) and re.fullmatch(r"[0-9]+", post_id) is not None
-
-
-def x_pages(token: str, cursor: str | None = None, *, page_size: int = 100) -> Iterator[dict]:
-    """Yield validated pages of the authenticated user's bookmarks, read-only."""
-    if not re.fullmatch(r"[!-~]+", token):
-        raise SourceError("X token is missing or malformed")
-    if not 1 <= page_size <= 100:
-        raise SourceError("X page size must be between 1 and 100")
-    headers = {"Authorization": "Bearer " + token}
-    with httpx.Client(timeout=30, headers=headers, follow_redirects=False) as client:
-        match _x_get(client, "me"):
-            case {"data": {"id": str(user_id)}} if re.fullmatch(r"[0-9]+", user_id):
-                pass
-            case _:
-                raise SourceError("X returned no valid user ID")
-        seen = {cursor}
-        while True:
-            params = BOOKMARK_PARAMS | {"max_results": str(page_size)}
-            if cursor:
-                params["pagination_token"] = cursor
-            page = _x_get(client, f"{user_id}/bookmarks", params, partial=True)
-            match page:
-                case {"data": list(posts), "meta": dict(meta)}:
-                    pass
-                case {"meta": {"result_count": 0} as meta} if "data" not in page:
-                    posts = []
-                case _:
-                    raise SourceError("X returned a malformed bookmarks page")
-            includes = page.get("includes", {})
-            count = meta.get("result_count", len(posts))
-            if (
-                not isinstance(includes, dict)
-                or type(count) is not int
-                or count != len(posts)
-                or not all(_is_post(post) for post in posts)
-            ):
-                raise SourceError("X returned a malformed bookmarks page")
-            cursor = meta.get("next_token")
-            if cursor is not None:
-                if not isinstance(cursor, str) or not cursor or cursor in seen:
-                    raise SourceError("X returned an invalid or repeated cursor")
-                seen.add(cursor)
-            result = {"account": user_id, "data": posts, "meta": meta, "includes": includes}
-            if "errors" in page:
-                result["partial_errors"] = len(page["errors"])
-            yield result
-            if cursor is None:
-                return
 
 
 def _github(endpoint: str, *args: str, body: bytes | None = None) -> bytes:
@@ -184,7 +72,7 @@ def gh(query: str, variables: dict) -> dict:
     """Run a GraphQL request through the GitHub CLI and return its data."""
     body = json.dumps({"query": query, "variables": variables}).encode()
     raw = _github("graphql", "--input", "-", body=body)
-    data = _decode(raw, "GitHub").get("data")
+    data = _decode(raw).get("data")
     if not isinstance(data, dict):
         raise SourceError("GitHub returned no data")
     return data
@@ -220,7 +108,7 @@ def personal_repo(*, create: bool = False) -> str:
             if confirmed != repo:
                 raise SourceError("GitHub account changed during setup") from None
             return repo
-        created = _decode(raw, "GitHub")
+        created = _decode(raw)
         if created.get("full_name") != repo or created.get("private") is not True:
             raise SourceError("GitHub did not confirm the private repository")
         return repo

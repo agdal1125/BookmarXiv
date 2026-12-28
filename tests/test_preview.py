@@ -33,4 +33,4 @@ def test_terminal_task_and_edit_preserve_multiline_text(monkeypatch, capsys):
     monkeypatch.setattr(sys, "argv", ["bmxv", "demo"])
     monkeypatch.setattr(sys, "stdin", Terminal("e\nRevised task\nSecond line\n.\n"))
     assert main() == 0
-    assert "Selected prompt\nRevised task\nSecond line" in capsys.readouterr().out
+    assert "선택한 프롬프트\nRevised task\nSecond line" in capsys.readouterr().out

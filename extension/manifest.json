@@ -1,0 +1,16 @@
+{
+  "manifest_version": 3,
+  "name": "BookmarXiv",
+  "version": "0.3.0",
+  "description": "로그인한 X 북마크 화면을 읽어 내 기기에 저장합니다. Save visible X bookmarks to a local file.",
+  "permissions": [
+    "activeTab",
+    "scripting"
+  ],
+  "action": {
+    "default_title": "BookmarXiv · X 북마크 / Bookmarks / ブックマーク / 书签"
+  },
+  "background": {
+    "service_worker": "action.js"
+  }
+}

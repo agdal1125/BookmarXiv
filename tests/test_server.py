@@ -20,9 +20,9 @@ WITHDRAWN_TEXT = "side lighting"
 
 
 @asynccontextmanager
-async def connect(*args):
+async def connect(*args, lang='en'):
     server = StdioServerParameters(
-        command=sys.executable, args=["-m", "bmxv", *args], cwd=ROOT
+        command=sys.executable, args=["-m", "bmxv", "--lang", lang, *args], cwd=ROOT
     )
     with TemporaryFile(mode="w+") as log:
         async with (
@@ -31,7 +31,7 @@ async def connect(*args):
             ClientSession(read, write) as session,
         ):
             init = await session.initialize()
-            assert "Use original" in init.instructions
+            assert {"en": "Use original", "ko": "원문 사용", "ja": "元の依頼", "zh": "原始提示词"}[lang] in init.instructions
             yield session
         log.seek(0)
         assert "canary" not in log.read()
@@ -134,3 +134,13 @@ def test_running_server_sees_withdrawal_by_another_process(tmp_path):
     assert not after.isError
     assert VERIFIED_URL in text(after)
     assert WITHDRAWN_TEXT not in text(after)
+
+def test_localized_stdio_guides_keep_tool_names_ids_and_sources():
+    async def run():
+        for lang, label in [("ko", "검증됨"), ("ja", "検証済み"), ("zh", "已验证")]:
+            async with connect("mcp", "--demo", lang=lang) as session:
+                tool_names = [t.name for t in (await session.list_tools()).tools]
+                result = text(await session.call_tool("read_guide", STILLS))
+                assert tool_names == ["list_topics", "read_guide"]
+                assert label in result and "capture-frame" in result and VERIFIED_URL in result
+    asyncio.run(run())

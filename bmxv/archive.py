@@ -16,6 +16,8 @@ from pydantic import (
     model_validator,
 )
 
+from .i18n import tr
+
 PUBLIC_URL = re.compile(
     r"https://((?:[a-z0-9-]+\.)+[a-z]{2,})(?:[/?#][\w.~:/?#\[\]@!$&'()*+,;=%-]*)?",
     re.ASCII,
@@ -288,14 +290,15 @@ def guide(archive: Archive, topic: str, *, linked: bool = False) -> str:
     lines = [f"# {topic}", ""]
     for tip in tips:
         # The status prefix keeps tip text from starting a Markdown block.
-        lines.append(f"- **{tip.status}** (checked {tip.checked}): {_escape(tip.text)}")
-        lines.append(f"  - Tip ID: `{tip.id}`")
+        checked = tr("checked {date}", date=tip.checked)
+        lines.append(f"- **{tr(tip.status)}** ({checked}): {_escape(tip.text)}")
+        lines.append(f"  - {tr('Tip ID')}: `{tip.id}`")
         for url in tip.sources:
             location = f" ({_escape(tip.locations[url])})" if url in tip.locations else ""
-            lines.append(f"  - Source: <{url}>{location}")
-        lines += [f"  - Evidence: <{url}>" for url in tip.evidence]
+            lines.append(f"  - {tr('Source')}: <{url}>{location}")
+        lines += [f"  - {tr('Evidence')}: <{url}>" for url in tip.evidence]
         if related := [slug for slug in tip.related if slug in topics]:
             if linked:
                 related = [f"[{slug}](#{slug})" for slug in related]
-            lines.append(f"  - Related topics: {', '.join(related)}")
+            lines.append(f"  - {tr('Related topics')}: {', '.join(related)}")
     return "\n".join(lines) + "\n"

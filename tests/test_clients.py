@@ -5,7 +5,8 @@ import tomllib
 
 import pytest
 
-from bmxv.clients import POLICY, command
+from bmxv.clients import command
+from bmxv.i18n import tr
 
 
 @pytest.mark.parametrize("app", ["claude", "codex"])
@@ -25,9 +26,9 @@ def test_launch_uses_command_scoped_stdio_only(tmp_path, app, demo, monkeypatch)
         config = settings["mcp_servers"]["bmxv"]
         policy = settings["developer_instructions"]
     assert config["command"] == sys.executable
-    assert config["args"][:3] == ["-I", "-m", "bmxv"]
-    assert config["args"][3:] == (["mcp", "--demo"] if demo else ["--archive", str(path), "mcp"])
-    assert policy == POLICY
+    assert config["args"][:5] == ["-I", "-m", "bmxv", "--lang", "ko"]
+    assert config["args"][5:] == (["mcp", "--demo"] if demo else ["--archive", str(path), "mcp"])
+    assert policy == tr("client_policy")
     assert "list_topics" in policy and "read_guide" in policy
     assert list(tmp_path.iterdir()) == []
 
@@ -48,7 +49,7 @@ def test_codex_preserves_existing_instructions_without_copying_them_to_argv(tmp_
     args = command("codex", tmp_path / "unused", True)
     assert "private rules" not in str(args)
     assert not any(arg.startswith("developer_instructions=") for arg in args)
-    assert POLICY in args[-1]
+    assert tr("client_policy") in args[-1]
     assert path.read_text() == contents
 
 
@@ -87,7 +88,7 @@ def test_missing_client_names_the_dependency_and_never_receives_x_token(monkeypa
 def test_private_repository_reader_takes_priority_over_local_path():
     args = command("claude", Path("/tmp/private-ignore"), False, repo="me/library")
     server = json.loads(args[args.index("--mcp-config") + 1])["mcpServers"]["bmxv"]
-    assert server["args"][3:] == ["--repo", "me/library", "mcp"]
+    assert server["args"][5:] == ["--repo", "me/library", "mcp"]
     demo_args = command("claude", Path("/tmp/private-ignore"), True, repo="me/library")
     assert "me/library" not in str(demo_args)
 
@@ -103,3 +104,24 @@ def test_codex_passes_gh_variable_names_only_to_remote_server(monkeypatch):
     assert {"GH_TOKEN", "GH_CONFIG_DIR"} <= set(server["env_vars"])
     assert "GH_TOKEN" not in str(command("codex", None, True, repo="me/library"))
     assert "GH_TOKEN" not in str(command("codex", Path("archive.json"), False))
+
+
+@pytest.mark.parametrize("app", ["claude", "codex"])
+def test_selected_language_reaches_the_client_and_server(app, tmp_path, monkeypatch):
+    from bmxv.i18n import language
+
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setattr("bmxv.clients._codex_instructions_set", lambda: False)
+    token = language.set("ja")
+    try:
+        args = command(app, None, True)
+        if app == "claude":
+            config = json.loads(args[args.index("--mcp-config") + 1])["mcpServers"]["bmxv"]
+            policy = args[args.index("--append-system-prompt") + 1]
+        else:
+            values = tomllib.loads("\n".join(args[i + 1] for i, x in enumerate(args) if x == "-c"))
+            config = values["mcp_servers"]["bmxv"]
+            policy = values["developer_instructions"]
+        assert config["args"][3:5] == ["--lang", "ja"] and "採用" in policy
+    finally:
+        language.reset(token)
