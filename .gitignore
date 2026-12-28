@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+*.egg-info/
+dist/
+build/
+.DS_Store
+.env
+.env.*
+.bmxv/
+archive.json
+archive.json.lock
+bookmarks.json
+BookmarXiv.md

@@ -1,0 +1,61 @@
+{
+  "tips": [
+    {
+      "id": "load-assets",
+      "topic": "rendering-stills",
+      "text": "Wait for models and textures before capturing the still.",
+      "status": "verified",
+      "sources": ["https://example.invalid/bookmark/1"],
+      "evidence": ["https://threejs.org/manual/pages/rendering-on-demand.html"],
+      "checked": "2026-12-28",
+      "when": [
+        ["three.js", "threejs"],
+        ["image", "screenshot", "thumbnail", "still frame"]
+      ],
+      "avoid": ["wait for models", "wait for textures"]
+    },
+    {
+      "id": "capture-frame",
+      "topic": "rendering-stills",
+      "text": "Render the completed scene immediately before capturing the canvas.",
+      "status": "verified",
+      "sources": ["https://example.invalid/bookmark/2"],
+      "evidence": ["https://threejs.org/manual/pages/tips.html"],
+      "checked": "2026-12-28",
+      "when": [
+        ["three.js", "threejs"],
+        ["image", "canvas", "screenshot", "still frame"],
+        ["generate", "create", "capture", "export", "blank"]
+      ],
+      "avoid": ["immediately before capturing", "right before capturing"]
+    },
+    {
+      "id": "side-light",
+      "topic": "rendering-stills",
+      "text": "Try soft side lighting against a mid-gray background.",
+      "status": "untested",
+      "sources": ["https://example.invalid/bookmark/2"],
+      "checked": "2026-12-28",
+      "when": [
+        ["generate", "create", "render", "make"],
+        ["image", "picture", "portrait", "three.js", "threejs"],
+        ["white maltese", "white dog", "white puppy", "white cat", "white kitten", "white pet", "white fur"]
+      ],
+      "avoid": ["side lighting", "gray background", "grey background", "transparent", "background", "backdrop", "transparency", "alpha channel"]
+    },
+    {
+      "id": "trace-quotes",
+      "topic": "interview-notes",
+      "text": "Record each customer quote verbatim with its speaker and source. Write \"not stated\" instead of inventing missing details.",
+      "status": "untested",
+      "sources": ["https://example.invalid/bookmark/3"],
+      "checked": "2026-12-28",
+      "when": [
+        ["interview", "customer call", "user research"],
+        ["notes", "quote", "transcript", "summary", "summarize"]
+      ],
+      "avoid": ["verbatim", "word for word"]
+    }
+  ],
+  "removed": []
+}
