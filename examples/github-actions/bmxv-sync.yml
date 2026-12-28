@@ -1,0 +1,63 @@
+name: BookmarXiv sync
+
+# Copy to .github/workflows/ in the PRIVATE archive only. Test manually first.
+on:
+  workflow_dispatch:
+    inputs:
+      restart:
+        description: "Restart from the top if the saved position is invalid"
+        type: boolean
+        default: false
+  schedule:
+    - cron: '17 */6 * * *'  # UTC. Scheduled sync also requires BMXV_SCHEDULE=on.
+
+concurrency:
+  group: bookmarxiv-sync
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    if: >-
+      github.event.repository.private == true &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch) &&
+      (github.event_name == 'workflow_dispatch' || vars.BMXV_SCHEDULE == 'on')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - name: Prepare pinned BookmarXiv code and locked dependencies
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --proto '=https' --proto-redir '=https' -o uv.tar.gz \
+            https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz
+          echo '5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9  uv.tar.gz' | sha256sum -c -
+          tar -xzf uv.tar.gz --strip-components=1 uv-x86_64-unknown-linux-gnu/uv
+          revision=a2f1ddabccfe3ae7abf7b903aa901c3d43da8a8b
+          git init -q bookmarxiv
+          git -C bookmarxiv fetch -q --depth=1 https://github.com/agdal1125/BookmarXiv.git "$revision"
+          git -C bookmarxiv checkout -q --detach "$revision"
+          ./uv sync --directory bookmarxiv --locked --no-build --no-dev --no-install-project --no-python-downloads --python 3.12
+
+      - name: Review bookmarks and save validated pages
+        shell: bash
+        working-directory: ${{ runner.temp }}/bookmarxiv
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BMXV_OWNER: ${{ secrets.BMXV_OWNER }}
+          BMXV_AGENT_URL: ${{ secrets.BMXV_AGENT_URL }}
+          BMXV_AGENT_TOKEN: ${{ secrets.BMXV_AGENT_TOKEN }}
+          BMXV_LANG: ${{ vars.BMXV_LANG || 'ko' }}
+          RESTART: ${{ inputs.restart }}
+        run: |
+          set -euo pipefail
+          : "${BMXV_OWNER:?Set BMXV_OWNER}" "${BMXV_AGENT_URL:?Set BMXV_AGENT_URL}" "${BMXV_AGENT_TOKEN:?Set BMXV_AGENT_TOKEN}"
+          options=(--owner "$BMXV_OWNER" --page-size 5)
+          if [[ "${RESTART:-}" == true ]]; then options+=(--restart); fi
+          .venv/bin/python -m bmxv --repo "$GITHUB_REPOSITORY" sync "${options[@]}" \
+            --agent .venv/bin/python -I examples/github-actions/agent.py |
+            jq -se 'last | {phase, seen, kept, skipped, deferred, errors, context_gaps} |
+              if .phase == "complete" then . else ., false end'

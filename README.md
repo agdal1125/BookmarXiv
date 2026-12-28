@@ -9,6 +9,7 @@ X에 저장해 둔 팁을 다음 작업에 꺼내 씁니다. 지정한 에이전
 | 어디에 저장되나요? | 기본 위치는 내 GitHub의 비공개 저장소 `YOUR_LOGIN/BookmarXiv-archive`입니다. 공개 프로젝트에 내 북마크를 올릴 필요가 없습니다. |
 | X에서 저장하면 바로 들어오나요? | **기본은 수동입니다.** 다음 동기화에서 에이전트가 글을 검토하고 저장합니다. 파일을 쓴다면 새 글이 담긴 파일이 필요합니다. |
 | 얼마나 자주 갱신되나요? | 정해진 주기가 없습니다. `--every 360`을 지정하면 바로 실행하고, 한 번 끝날 때마다 6시간을 기다립니다. |
+| 맥을 꺼도 갱신되나요? | [GitHub Actions](#actions)와 X 북마크를 읽을 권한이 있는 원격 에이전트를 연결하면 가능합니다. 맥에만 설치된 Grok Bot은 맥이 꺼지면 멈춥니다. |
 | 다른 기기에서는 언제 보이나요? | GitHub에 한 페이지가 반영되면 다른 어시스턴트도 다음 MCP 조회부터 새 가이드를 읽을 수 있습니다. |
 
 [설치](#start) · [북마크 가져오기](#import) · [갱신과 복구](#sync) · [어시스턴트 연결](#clients) · [저장 위치와 FAQ](#faq)
@@ -219,6 +220,32 @@ bmxv review
 - 읽던 파일이 바뀌거나 이어 읽을 글이 사라지면 처음부터 다시 읽으세요. 도중에 파일과 브라우저 방식을 전환할 때도 같습니다. `--every`와 `--watch`를 빼고 `--restart`로 한 번 실행한 뒤 반복을 재개하세요. 수동 검토에서는 첫 요청과 반영에 모두 붙입니다. `--restart`는 처음부터 읽되 이미 검토한 ID는 유지합니다.
 - 두 기기가 동시에 검토하면 비용이 중복될 수 있습니다. 먼저 저장한 쪽이 GitHub 버전을 바꾸면 이전 버전으로 쓰는 요청은 거절됩니다. 한쪽을 멈추고 `--status`를 확인한 뒤 새 검토 요청을 받으세요.
 
+<a name="actions"></a>
+
+**맥을 끄고 GitHub Actions로 동기화하려면 어떻게 하나요?**
+
+[GitHub 실행기](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners)가 예약 시각마다 새로 시작해 지정한 에이전트에 검토를 요청합니다. 에이전트가 맥과 독립적으로 본인의 X 북마크를 읽을 수 있어야 합니다. 맥의 로그인 상태나 다운로드한 파일은 공유되지 않습니다. X에서 크롤링이나 스크래핑을 하려면 [X의 사전 서면 허가](https://x.com/en/tos)가 필요합니다.
+
+1. 기존 기기에서 반복 동기화를 멈춥니다. **개인 비공개 보관함**의 Settings → Secrets and variables → Actions에서 [저장소 시크릿](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets) 세 개를 추가하세요.
+   - `BMXV_OWNER`에 본인의 X 사용자명(예시 `@reader`)을 입력합니다. 기존 숫자 ID를 전환할 때 특히 확인하세요.
+   - `BMXV_AGENT_URL`에는 아래 요청을 처리하는 본인 에이전트의 HTTPS 주소를, `BMXV_AGENT_TOKEN`에는 전용 Bearer 토큰을 넣습니다. X 비밀번호, 쿠키, GitHub 개인 토큰은 넣지 마세요.
+2. [템플릿](examples/github-actions/bmxv-sync.yml)을 비공개 보관함의 기본 브랜치에 `.github/workflows/bmxv-sync.yml`로 저장합니다. GitHub 웹 편집기를 쓸 수 있습니다. [기본 GitHub 토큰](https://docs.github.com/en/actions/concepts/security/github_token)으로 이 저장소에 쓰므로 기본 브랜치에서 Actions의 쓰기가 허용돼야 합니다.
+3. Actions → BookmarXiv sync → [Run workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)에서 기본 브랜치를 선택해 한 번 실행하세요. **실제로 검토하고 저장합니다.** 한 페이지는 최대 5건입니다. 결과와 `bmxv sync --status`를 확인하세요. 목록 끝까지 여러 페이지를 읽을 수 있으므로 [Actions 사용량](https://docs.github.com/en/billing/concepts/product-billing/github-actions)과 에이전트 비용을 확인하세요.
+4. 성공하면 같은 설정의 Variables에서 [저장소 변수](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables) `BMXV_SCHEDULE`을 `on`으로 설정합니다. 중지하려면 `off`로 바꾸고 진행 중인 작업은 Actions에서 취소하세요. 언어는 선택 변수 `BMXV_LANG`으로 변경할 수 있습니다.
+
+[예약 시각](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)은 한국 시간 매일 03:17, 09:17, 15:17, 21:17입니다. 변경하려면 YAML의 `cron`을 UTC 기준으로 수정하세요. GitHub 부하에 따라 지연되거나 건너뛸 수 있습니다. 이 일정은 CLI의 `interval_minutes`와 별개입니다.
+
+<details>
+<summary>어떤 원격 에이전트를 연결할 수 있나요? 실패하면 어떻게 되나요?</summary>
+
+GitHub 실행기에서 접속할 수 있는 HTTPS 주소를 사용하세요. 주소에 로그인 정보, 쿼리 또는 `#` 조각을 넣을 수 없으며 리디렉션은 거부합니다. GitHub 쓰기 토큰은 에이전트에 전달하지 않습니다.
+
+[연결 코드](examples/github-actions/agent.py)는 페이지마다 `bmxv sync --request --page-size 5` 형식의 JSON을 HTTPS POST로 보냅니다. 요청에 계정, 개인 규칙, 기존 게시물 ID, 주제와 기존 팁 일부가 포함될 수 있습니다. 신뢰하는 에이전트만 연결하세요. [검토 지침](bmxv/CURATOR.md)에 따라 화면의 계정을 확인한 후 `response_schema`에 맞는 JSON 객체 하나를 HTTP 200과 `application/json`으로 반환해야 합니다. 일반 채팅 주소나 모델 API 키만으로는 이 기능을 사용할 수 없습니다.
+
+응답 한도는 8 MiB, 실행 시간은 회당 30분입니다. 계정이나 저장소 버전이 다르면 해당 페이지를 저장하지 않습니다. 보류 건이 있는 `partial`도 실패로 표시합니다. 저장된 페이지는 유지하고 다음 실행에서 이어갑니다. 이어 읽을 위치가 유효하지 않을 때만 수동 실행에서 `restart`를 선택하세요.
+
+</details>
+
 <a name="clients"></a>
 
 ## 6. 어시스턴트에서 쓰기
@@ -390,6 +417,7 @@ MCP에서는 어시스턴트가 주제 목록을 보고 적합한 가이드를 �
 | Chrome 도구와 HTML 가져오기 | 모의 화면에서 네 언어, 계정 및 탭 전환, 중복 제거, 스크롤, 저장을 시험했습니다. 실제 Chrome에서 전체 목록 수집은 검증 전입니다. |
 | Claude Code와 Codex | 가상 북마크로 Codex의 자동 조회, 출처 제시와 선택 대기를 확인했습니다. Claude Code에서는 MCP 연결과 주제 조회를 확인했고, 이번 버전의 전체 제안 과정은 재검증 전입니다. |
 | 동기화와 검토 | 모의 시계로 반복 실행과 복구를 시험했습니다. 실제 Claude CLI로 가상 광고가 걸러지는지 확인했습니다. 무인 전체 실행은 검증 전입니다. |
+| GitHub Actions | 로컬 HTTPS 서버와 모의 GitHub로 페이지 저장, 재개, 계정 불일치, 리디렉션 차단을 확인했습니다. GitHub 실행기에서 실제 X 계정으로 돌린 결과는 미검증입니다. |
 
 ## 개발 및 기여
 

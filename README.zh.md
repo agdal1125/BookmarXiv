@@ -9,6 +9,7 @@
 | 内容保存在哪里？ | 默认位置是你自己 GitHub 上的私有仓库 `YOUR_LOGIN/BookmarXiv-archive`。无需把自己的书签上传到公开项目。 |
 | 在 X 上收藏后会立即同步进来吗？ | **默认为手动**。下次同步时，智能体会审阅帖子并保存。如果使用文件，需要提供包含新帖子的文件。 |
 | 多久更新一次？ | 没有固定周期。指定 `--every 360` 后会立即运行，每次运行结束后等待 6 小时。 |
+| Mac 关机后还能更新吗？ | 可以，但需要连接 [GitHub Actions](#actions) 和有权读取 X 书签的远程智能体。仅安装在 Mac 上的 Grok Bot 会在 Mac 关机后停止运行。 |
 | 其他设备什么时候能看到？ | 一页内容写入 GitHub 后，其他助手从下一次 MCP 查询起也能读到新指南。 |
 
 [安装](#start) · [导入书签](#import) · [更新与恢复](#sync) · [连接助手](#clients) · [存储位置与常见问题](#faq)
@@ -217,6 +218,32 @@ bmxv review
 - 如果扫描中途文件发生变化、续读位置的帖子消失，或在文件和浏览器两种方式之间切换，请先去掉 `--every` 和 `--watch`，用 `--restart` 运行一次，再恢复定期执行。手动审阅时，首次请求和应用结果都要加上该选项。重新从顶部读取时会保留已审阅的 ID。
 - 两台设备同时审阅可能会产生重复费用。先保存的一方更新 GitHub 版本后，基于旧版本的写入请求会被拒绝。请停止其中一台，查看 `--status` 后再获取新的审阅请求。
 
+<a name="actions"></a>
+
+**如何在 Mac 关机时用 GitHub Actions 同步？**
+
+[GitHub 运行器](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners)会在每个预定时间全新启动，并请求指定的智能体进行审阅。智能体必须能独立于 Mac 读取你本人的 X 书签。Mac 上的登录状态和已下载的文件不会共享。爬取或抓取 X 内容需要 [X 的事先书面许可](https://x.com/en/tos)。
+
+1. 在现有设备上停止定期同步。在**个人私有仓库**的 Settings → Secrets and variables → Actions 中添加三个[仓库密钥](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)。
+   - 在 `BMXV_OWNER` 中填写你本人的 X 用户名（例如 `@reader`）。从现有数字 ID 切换时请特别核对。
+   - 在 `BMXV_AGENT_URL` 中填写处理下述请求的自有智能体的 HTTPS 地址，在 `BMXV_AGENT_TOKEN` 中填写专用 Bearer 令牌。请勿填写 X 密码、Cookie 或 GitHub 个人令牌。
+2. 将[模板](examples/github-actions/bmxv-sync.yml)保存到私有仓库默认分支的 `.github/workflows/bmxv-sync.yml`。可以使用 GitHub 网页编辑器。工作流使用[默认 GitHub 令牌](https://docs.github.com/en/actions/concepts/security/github_token)写入此仓库，因此默认分支必须允许 Actions 写入。
+3. 在 Actions → BookmarXiv sync → [Run workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow) 中选择默认分支并运行一次。**此操作会实际审阅并保存。** 每页最多 5 条。请检查运行结果和 `bmxv sync --status`。 一次运行可能会连续审阅多页，直到列表末尾。请留意 [Actions 用量](https://docs.github.com/en/billing/concepts/product-billing/github-actions)和智能体费用。
+4. 成功后，在同一设置页的 Variables 中将[仓库变量](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables) `BMXV_SCHEDULE` 设为 `on`。如需停止，请改为 `off`，并在 Actions 中取消正在进行的任务。语言可通过可选变量 `BMXV_LANG` 更改。
+
+[预定时间](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)为韩国时间每天 03:17、09:17、15:17、21:17。如需更改，请按 UTC 修改 YAML 中的 `cron`。受 GitHub 负载影响，运行可能延迟或被跳过。此计划与 CLI 的 `interval_minutes` 相互独立。
+
+<details>
+<summary>可以连接哪些远程智能体？失败后会怎样？</summary>
+
+请使用 GitHub 运行器可以访问的 HTTPS 地址。地址中不能包含凭据、查询参数或片段。连接程序会拒绝重定向，也不会将 GitHub 写入令牌发给智能体。
+
+[连接代码](examples/github-actions/agent.py)会为每一页通过 HTTPS POST 发送 `bmxv sync --request --page-size 5` 格式的 JSON。请求中可能包含账号、个人规则、现有帖子 ID、主题和部分现有技巧。请只连接你信任的智能体。智能体必须按照[审阅指南](bmxv/CURATOR.zh.md)确认页面上显示的账号，然后以 HTTP 200 和 `application/json` 返回一个符合 `response_schema` 的 JSON 对象。仅有普通聊天地址或模型 API 密钥无法使用此功能。
+
+响应上限为 8 MiB，每次运行时限为 30 分钟。如果账号或仓库版本不一致，则不会保存该页。含有待处理条目的 `partial` 也会标记为失败。已保存的页面会保留，下次运行时继续。仅当续读位置失效时，才在手动运行中选择 `restart`。
+
+</details>
+
 <a name="clients"></a>
 
 ## 6. 在助手中使用
@@ -388,6 +415,7 @@ bmxv --archive "$HOME/.bmxv/archive.json" topics
 | Chrome 工具与 HTML 导入 | 在模拟页面中测试了四种语言、账号和标签页切换、去重、滚动及保存。在真实 Chrome 中收集完整列表尚未验证。 |
 | Claude Code 和 Codex | 用虚构书签验证了 Codex 的自动查询、来源引用和等待用户选择。Claude Code 已确认能连接 MCP 并列出主题。此版本中完整的提示词建议流程仍待复测。 |
 | 同步与审阅 | 用模拟时钟测试了重复运行和恢复。用真实 Claude CLI 确认了虚构广告会被滤除。无人值守的完整运行尚未验证。 |
+| GitHub Actions | 已使用本地 HTTPS 服务器和模拟 GitHub 验证页面保存、续传、账号不一致和重定向拦截。尚未验证在 GitHub 运行器上使用真实 X 账号的运行结果。 |
 
 ## 开发与贡献
 

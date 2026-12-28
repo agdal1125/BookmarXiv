@@ -9,6 +9,7 @@ Xに保存したヒントを次の作業で活用できます。指定したエ�
 | どこに保存されますか？ | 既定の保存先は、自分の GitHub にある非公開リポジトリ `YOUR_LOGIN/BookmarXiv-archive` です。公開プロジェクトに自分のブックマークを載せる必要はありません。 |
 | X で保存するとすぐに取り込まれますか？ | **既定は手動です。** 次回の同期でエージェントが投稿をレビューして保存します。ファイルを使う場合は、新しい投稿を含むファイルが必要です。 |
 | どのくらいの頻度で更新されますか？ | 決まった周期はありません。`--every 360` を指定するとすぐに実行し、1回終わるごとに6時間待機します。 |
+| Macの電源を切っても更新されますか？ | [GitHub Actions](#actions)と、Xのブックマークを読み取る権限を持つリモートエージェントを接続すれば可能です。MacにのみインストールしたGrok Botは、Macの電源を切ると停止します。 |
 | ほかのデバイスではいつ見られますか？ | GitHub に1ページ分が反映されると、ほかのアシスタントも次回の MCP 参照から新しいガイドを読めます。 |
 
 [インストール](#start) · [ブックマークの取り込み](#import) · [更新と復旧](#sync) · [アシスタントの接続](#clients) · [保存場所と FAQ](#faq)
@@ -217,6 +218,32 @@ bmxv review
 - 読み取り中にファイルが変わった場合、再開位置の投稿が消えた場合、ファイル方式とブラウザ方式を途中で切り替える場合は、`--every` と `--watch` を外し、`--restart` で一度実行してから繰り返しを再開します。手動なら最初の依頼と反映の両方に付けます。確認済みの ID は保持したまま先頭から読み取ります。
 - 2台のデバイスで同時にレビューすると、費用が重複することがあります。先に保存した側が GitHub のバージョンを更新すると、古いバージョンに基づく書き込みリクエストは拒否されます。片方を止めて `--status` を確認してから、新しいレビューリクエストを受け取ってください。
 
+<a name="actions"></a>
+
+**Macの電源を切ったままGitHub Actionsで同期するにはどうすればよいですか？**
+
+[GitHubランナー](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners)が予約時刻ごとに新しく起動し、指定したエージェントにレビューを依頼します。エージェントは、Macに依存せずに本人のXブックマークを読み取れる必要があります。Macのログイン状態やダウンロードしたファイルは共有されません。X のクロールやスクレイピングには [X の事前の書面による許可](https://x.com/en/tos)が必要です。
+
+1. 既存のデバイスで定期同期を停止します。**個人の非公開リポジトリ**のSettings → Secrets and variables → Actionsで、[リポジトリシークレット](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets)を3つ追加してください。
+   - `BMXV_OWNER`に本人のXユーザー名（例 `@reader`）を入力します。既存の数値IDから切り替える場合は、特によく確認してください。
+   - `BMXV_AGENT_URL`には以下のリクエストを処理する自分のエージェントのHTTPSアドレスを、`BMXV_AGENT_TOKEN`には専用のBearerトークンを設定します。Xのパスワード、Cookie、GitHubの個人用トークンは入力しないでください。
+2. [テンプレート](examples/github-actions/bmxv-sync.yml)を、非公開リポジトリのデフォルトブランチに`.github/workflows/bmxv-sync.yml`として保存します。GitHubのWebエディターを使用できます。[デフォルトのGitHubトークン](https://docs.github.com/en/actions/concepts/security/github_token)でこのリポジトリに書き込むため、デフォルトブランチでActionsによる書き込みが許可されている必要があります。
+3. Actions → BookmarXiv sync → [Run workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow)でデフォルトブランチを選択し、一度実行してください。**実際にレビューと保存が行われます。** 1ページは最大5件です。結果と`bmxv sync --status`を確認してください。 一覧の末尾まで複数ページを読み取ることがあるため、[Actions の使用量](https://docs.github.com/en/billing/concepts/product-billing/github-actions)とエージェントの費用を確認してください。
+4. 成功したら、同じ設定画面のVariablesで[リポジトリ変数](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables)`BMXV_SCHEDULE`を`on`に設定します。停止するには`off`に変更し、進行中のジョブはActionsでキャンセルしてください。言語は任意の変数`BMXV_LANG`で変更できます。
+
+[予約時刻](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule)は韓国時間で毎日03:17、09:17、15:17、21:17です。変更するには、YAMLの`cron`をUTC基準で編集してください。GitHubの負荷によっては、遅延したりスキップされたりすることがあります。このスケジュールはCLIの`interval_minutes`とは別のものです。
+
+<details>
+<summary>どのようなリモートエージェントを接続できますか？失敗するとどうなりますか？</summary>
+
+GitHub ランナーから到達できる HTTPS の URL を使ってください。認証情報、クエリ、フラグメントを URL に含めることはできません。リダイレクトは拒否し、GitHub の書き込みトークンはエージェントに渡しません。
+
+[接続コード](examples/github-actions/agent.py)は、ページごとに`bmxv sync --request --page-size 5`形式のJSONをHTTPS POSTで送信します。リクエストには、アカウント、個人ルール、既存の投稿ID、トピックと既存のヒントの一部が含まれることがあります。信頼できるエージェントのみを接続してください。エージェントは[レビューガイドライン](bmxv/CURATOR.ja.md)に従って画面上のアカウントを確認した後、`response_schema`に準拠したJSONオブジェクト1つをHTTP 200と`application/json`で返す必要があります。一般的なチャットのアドレスやモデルのAPIキーだけでは、この機能を利用できません。
+
+レスポンスの上限は8 MiB、実行時間は1回あたり30分です。アカウントまたはリポジトリのバージョンが異なる場合、該当ページは保存されません。保留項目がある`partial`も失敗として表示されます。保存済みのページは維持され、次回の実行で続きから再開します。再開位置が無効な場合にのみ、手動実行で`restart`を選択してください。
+
+</details>
+
 <a name="clients"></a>
 
 ## 6. アシスタントで使う
@@ -388,6 +415,7 @@ MCPでは、アシスタントがトピック一覧を見て適切なガイド�
 | Chrome ツールと HTML インポート | 模擬画面で 4 言語、アカウントとタブの切り替え、重複排除、スクロール、保存をテストしました。実際の Chrome での一覧全体の収集は未検証です。 |
 | Claude Code と Codex | 架空のブックマークを使い、Codex の自動参照、出典の提示、選択待ちを確認しました。Claude Code では MCP 接続とトピック一覧の取得を確認しました。このバージョンでの提案までの全工程は再検証前です。 |
 | 同期とレビュー | 模擬クロックで繰り返し実行と復旧をテストしました。実際の Claude CLI で架空の広告が除外されることを確認しました。無人での全工程の実行は未検証です。 |
+| GitHub Actions | ローカルHTTPSサーバーと模擬GitHubで、ページの保存、再開、アカウントの不一致、リダイレクトのブロックを確認しました。GitHubランナーで実際のXアカウントを使用した場合の動作は未検証です。 |
 
 ## 開発と貢献
 

@@ -9,6 +9,7 @@ Put the tips you saved on X to work in your next task. An agent you choose filte
 | Where are my bookmarks stored? | The default location is `YOUR_LOGIN/BookmarXiv-archive`, a private repository on your GitHub. You don't need to upload your bookmarks to a public project. |
 | Do posts arrive as soon as I save them on X? | **Syncing is manual by default.** The agent reviews and saves posts at the next sync. If you use a file, it must contain the new posts. |
 | How often does it update? | There is no set schedule. With `--every 360`, it runs right away and waits 6 hours after each run finishes. |
+| Can it update while my Mac is off? | Yes, if you connect [GitHub Actions](#actions) and a remote agent that has permission to read your X bookmarks. A Grok Bot installed only on your Mac stops when the Mac is off. |
 | When do updates appear on other devices? | Once a page is saved to GitHub, other assistants can read the new guides from their next MCP query. |
 
 [Install](#start) · [Import bookmarks](#import) · [Updates and recovery](#sync) · [Connect assistants](#clients) · [Storage and FAQ](#faq)
@@ -217,6 +218,32 @@ Review results and the next reading position are saved together for each page. A
 - If the file changes mid-scan, the post to resume from disappears, or you switch between a file and a browser mid-scan, run once with `--restart` and omit `--every` and `--watch`. Then resume the schedule. For manual review add `--restart` to both the first request and its apply command. This starts from the top and retains known IDs.
 - Simultaneous reviews on two devices can duplicate costs. When the first device to save changes the GitHub version, write requests based on the earlier version are rejected. Stop one device, check `--status`, and then get a new review request.
 
+<a name="actions"></a>
+
+**How do I sync with GitHub Actions while my Mac is off?**
+
+A [GitHub runner](https://docs.github.com/en/actions/concepts/runners/github-hosted-runners) starts fresh at each scheduled time and asks your chosen agent to do the review. The agent must be able to read your X bookmarks independently of your Mac. Your Mac's login state and downloaded files are not shared. Crawling or scraping X requires [prior written permission from X](https://x.com/en/tos).
+
+1. Stop recurring sync on your existing device. In your **private archive repository**, go to Settings → Secrets and variables → Actions and add three [repository secrets](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets).
+   - Set `BMXV_OWNER` to your X username (for example `@reader`). Check this carefully if you are switching from an existing numeric ID.
+   - Set `BMXV_AGENT_URL` to the HTTPS address of your own agent that handles the request described below, and `BMXV_AGENT_TOKEN` to a dedicated Bearer token. Do not enter your X password, cookies, or a GitHub personal token.
+2. Save the [template](examples/github-actions/bmxv-sync.yml) as `.github/workflows/bmxv-sync.yml` on the default branch of your private archive repository. You can use the GitHub web editor. The workflow writes to this repository with the [default GitHub token](https://docs.github.com/en/actions/concepts/security/github_token), so Actions must be allowed to write to the default branch.
+3. Go to Actions → BookmarXiv sync → [Run workflow](https://docs.github.com/en/actions/how-tos/manage-workflow-runs/manually-run-a-workflow), select the default branch, and run it once. **This performs a real review and saves the results.** Each page contains up to 5 items. Check the results and `bmxv sync --status`. A run can review multiple pages through the end of the list. Check [Actions usage](https://docs.github.com/en/billing/concepts/product-billing/github-actions) and agent costs.
+4. If it succeeds, open Variables in the same settings and set the [repository variable](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-variables) `BMXV_SCHEDULE` to `on`. To stop, change it to `off` and cancel any run in progress from Actions. You can change the language with the optional variable `BMXV_LANG`.
+
+The [scheduled times](https://docs.github.com/en/actions/reference/workflows-and-actions/events-that-trigger-workflows#schedule) are 03:17, 09:17, 15:17, and 21:17 Korea time every day. To change them, edit `cron` in the YAML using UTC. Runs may be delayed or skipped depending on GitHub load. This schedule is separate from `interval_minutes` in the CLI.
+
+<details>
+<summary>Which remote agents can I connect? What happens if a run fails?</summary>
+
+Use an HTTPS endpoint reachable from the GitHub runner. The URL must have no embedded credentials, query or fragment. The connector rejects redirects and keeps the GitHub write token out of the agent request.
+
+For each page, the [connector code](examples/github-actions/agent.py) sends JSON in the format of `bmxv sync --request --page-size 5` by HTTPS POST. The request may include your account, personal rules, existing post IDs, topics, and some existing tips. Connect only an agent you trust. Following the [review guidelines](bmxv/CURATOR.en.md), the agent must verify the account shown on screen, then return a single JSON object matching `response_schema` with HTTP 200 and `application/json`. A regular chat address or a model API key alone is not enough to use this feature.
+
+Responses are limited to 8 MiB and each run to 30 minutes. If the account or repository version does not match, that page is not saved. A `partial` result with pending items is also marked as a failure. Saved pages are kept, and the next run continues from there. Select `restart` in a manual run only when the resume position is no longer valid.
+
+</details>
+
 <a name="clients"></a>
 
 ## 6. Use it in your assistant
@@ -388,6 +415,7 @@ Uninstalling the app leaves your private repository and downloaded files in plac
 | Chrome tool and HTML import | Four languages, account and tab switching, deduplication, scrolling, and saving were tested on mock pages. Collecting a full list in real Chrome has not been verified yet. |
 | Claude Code and Codex | With fictional bookmarks, Codex looked up a guide, cited sources and paused for a choice. Claude Code connected to MCP and listed topics. The full suggestion flow in Claude Code still needs a retest on this release. |
 | Sync and review | Repeated runs and recovery were tested with a simulated clock. The real Claude CLI was used to verify that a fictional ad is filtered out. A full unattended run has not been verified yet. |
+| GitHub Actions | Page saving, resuming, account mismatch handling, and redirect blocking were verified with a local HTTPS server and a mock GitHub. Runs on a GitHub runner with a real X account have not been verified. |
 
 ## Development and contributing
 
