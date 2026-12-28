@@ -54,6 +54,8 @@ def test_demo_previews_without_selecting_or_writing(tmp_path):
 def test_curator_handoff_bundled_in_app_without_a_checkout(tmp_path):
     instructions = ok("curator")
     assert "bmxv rules" in instructions and "bmxv import -" in instructions
+    assert "bmxv sync --request" in instructions and "bmxv sync --apply" in instructions
+    assert "next_cursor" in instructions and "deferred" in instructions
     assert not list(tmp_path.iterdir())
 
 

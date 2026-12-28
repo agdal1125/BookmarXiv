@@ -1,9 +1,12 @@
 """Read X bookmarks and publish the archive to a private GitHub repository."""
 
 import json
+import os
 import re
+import stat
 import subprocess
 from base64 import b64encode
+from collections import Counter
 from collections.abc import Callable, Iterator
 
 import httpx
@@ -19,13 +22,16 @@ BOOKMARK_PARAMS = {
 }
 GUIDE_HEADER = "# BookmarXiv\n\n<!-- bmxv:generated-guide; do not edit -->"
 SNAPSHOT = """
-query($owner: String!, $name: String!) {
+query($owner: String!, $name: String!, $sync: Boolean!) {
   repository(owner: $owner, name: $name) {
     nameWithOwner
     visibility
     defaultBranchRef { name target { oid } }
     object(expression: "HEAD:.bmxv/archive.json") { ... on Blob { oid byteSize text isTruncated } }
     guideFile: object(expression: "HEAD:BookmarXiv.md") { ... on Blob { oid byteSize text isTruncated } }
+    syncFile: object(expression: "HEAD:.bmxv/sync.json") @include(if: $sync) {
+      ... on Blob { oid byteSize text isTruncated }
+    }
   }
 }
 """
@@ -38,6 +44,25 @@ mutation($input: CreateCommitOnBranchInput!) {
 
 class SourceError(ValueError):
     """A fixed diagnostic safe to print without exposing remote data."""
+
+
+def x_token() -> str:
+    """Read a user token, allowing an external secret store to rotate it between pages."""
+    if token := os.getenv("BMXV_X_TOKEN"):
+        return token
+    path = os.getenv("BMXV_X_TOKEN_FILE")
+    if not path:
+        raise SourceError("Set BMXV_X_TOKEN or BMXV_X_TOKEN_FILE, or use your agent's X connector")
+    try:
+        if os.path.isabs(path):
+            with os.fdopen(os.open(path, os.O_RDONLY | os.O_NONBLOCK), encoding="ascii") as stream:
+                info = os.fstat(stream.fileno())
+                if stat.S_ISREG(info.st_mode) and not info.st_mode & 0o077:
+                    if token := stream.read().rstrip("\r\n"):
+                        return token
+    except (OSError, UnicodeError):
+        pass
+    raise SourceError("BMXV_X_TOKEN_FILE must point to an absolute, private, readable token file")
 
 
 def _is_partial(payload: dict) -> bool:
@@ -70,9 +95,15 @@ def _x_get(
     try:
         response = client.get(f"https://api.x.com/2/users/{path}", params=params)
     except httpx.HTTPError:
-        raise OSError("X request failed") from None
+        raise SourceError("X request failed") from None
+    if response.status_code == 401:
+        raise SourceError("X returned HTTP 401. Renew the read-only user token")
+    if response.status_code == 429:
+        raise SourceError("X rate limit reached (HTTP 429). Retry later")
+    if response.status_code == 400 and params and "pagination_token" in params:
+        raise SourceError("X rejected the request (HTTP 400). For an expired cursor, use sync --restart")
     if response.status_code != 200:
-        raise OSError(f"X returned HTTP {response.status_code}")
+        raise SourceError(f"X returned HTTP {response.status_code}")
     return _decode(response.content, "X", partial)
 
 
@@ -121,7 +152,7 @@ def x_pages(token: str, cursor: str | None = None, *, page_size: int = 100) -> I
                 if not isinstance(cursor, str) or not cursor or cursor in seen:
                     raise SourceError("X returned an invalid or repeated cursor")
                 seen.add(cursor)
-            result = {"data": posts, "meta": meta, "includes": includes}
+            result = {"account": user_id, "data": posts, "meta": meta, "includes": includes}
             if "errors" in page:
                 result["partial_errors"] = len(page["errors"])
             yield result
@@ -222,10 +253,16 @@ def _text(repo: str, blob: object) -> str | None:
 
 def remote(repo: str) -> tuple[Archive, str, str]:
     """Return the archive, default branch and HEAD oid of a private repository."""
+    archive, branch, oid, _ = sync_snapshot(repo, checkpoint=False)
+    return archive, branch, oid
+
+
+def sync_snapshot(repo: str, *, checkpoint: bool = True) -> tuple[Archive, str, str, str | None]:
+    """Read the archive and optional curator checkpoint from the same private snapshot."""
     if not re.fullmatch(r"[A-Za-z0-9_-]+/[A-Za-z0-9._-]+", repo):
         raise SourceError("Repository must be OWNER/REPO")
     owner, name = repo.split("/")
-    found = gh(SNAPSHOT, {"owner": owner, "name": name}).get("repository")
+    found = gh(SNAPSHOT, {"owner": owner, "name": name, "sync": checkpoint}).get("repository")
     if not isinstance(found, dict) or found.get("nameWithOwner") != repo:
         raise SourceError("Repository was not found under the requested name")
     if found.get("visibility") != "PRIVATE":
@@ -235,25 +272,30 @@ def remote(repo: str) -> tuple[Archive, str, str]:
             pass
         case _:
             raise SourceError("Repository has no default branch commit")
-    if "object" not in found or "guideFile" not in found:
+    if "object" not in found or "guideFile" not in found or (checkpoint and "syncFile" not in found):
         raise SourceError("GitHub returned an incomplete repository snapshot")
+    state = _text(repo, found["syncFile"]) if checkpoint else None
     guide_text = _text(repo, found["guideFile"])
     if guide_text is not None and not guide_text.startswith(GUIDE_HEADER):
         raise SourceError("BookmarXiv.md exists but was not generated by bmxv")
     text = _text(repo, found["object"])
-    if guide_text is not None and text is None:
-        raise SourceError("BookmarXiv.md exists without .bmxv/archive.json")
+    if text is None and (guide_text is not None or state is not None):
+        raise SourceError("The guide or sync checkpoint exists without .bmxv/archive.json")
     try:
         archive = Archive() if text is None else Archive.model_validate_json(text)
     except ValueError:
         raise SourceError("Remote archive is invalid") from None
-    return archive, branch, oid
+    return archive, branch, oid, state
 
 
 def _render(archive: Archive) -> str:
-    topics = sorted({tip.topic for tip in visible(archive)})
-    sections = [guide(archive, t, linked=True).strip() for t in topics]
-    return "\n\n".join([GUIDE_HEADER, *sections]) + "\n"
+    totals = Counter(tip.topic for tip in visible(archive))
+    topics = sorted(totals)
+    sections = [GUIDE_HEADER]
+    if topics:
+        sections.append("\n".join(f"- [{t}](#{t}) ({totals[t]})" for t in topics))
+    sections.extend(guide(archive, t, linked=True).strip() for t in topics)
+    return "\n\n".join(sections) + "\n"
 
 
 def update(repo: str, change: Callable[[Archive], Archive]) -> str:
@@ -262,10 +304,17 @@ def update(repo: str, change: Callable[[Archive], Archive]) -> str:
     updated = change(archive.model_copy(deep=True))
     if updated == archive:
         return "unchanged"
+    return _commit(repo, branch, oid, updated)
+
+
+def _commit(repo: str, branch: str, oid: str, updated: Archive, *, checkpoint: str | None = None) -> str:
+    """Write to an already validated private snapshot, refusing concurrent changes."""
     files = {
         ".bmxv/archive.json": updated.model_dump_json() + "\n",
         "BookmarXiv.md": _render(updated),
     }
+    if checkpoint is not None:
+        files[".bmxv/sync.json"] = checkpoint
     additions = [
         {"path": path, "contents": b64encode(text.encode()).decode()}
         for path, text in files.items()
@@ -284,4 +333,22 @@ def update(repo: str, change: Callable[[Archive], Archive]) -> str:
 
 def publish(repo: str, batch: Batch) -> str:
     """Publish a curated batch; only the designated curator should call this."""
-    return update(repo, lambda archive: apply(archive, batch))
+    removed = {url.rsplit("/", 1)[-1] for url in batch.removed if url.startswith("https://x.com/")}
+    if not removed:
+        return update(repo, lambda archive: apply(archive, batch))
+
+    from .sync import _snapshot
+    archive, branch, head, state = _snapshot(repo)
+    updated = apply(archive, batch)
+    checkpoint = None
+    # A later re-bookmark must get a fresh review, even if today's post was skipped.
+    if state and removed & state.results.keys():
+        state = state.model_copy(update={
+            "seen": state.seen - removed,
+            "results": {k: v for k, v in state.results.items() if k not in removed},
+            "gaps": {k: v for k, v in state.gaps.items() if k not in removed},
+        })
+        checkpoint = state.model_dump_json() + "\n"
+    if not checkpoint and updated == archive:
+        return "unchanged"
+    return _commit(repo, branch, head, updated, checkpoint=checkpoint)

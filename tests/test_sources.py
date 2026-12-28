@@ -64,6 +64,7 @@ def mock_gh(monkeypatch, repository):
 def test_x_pages_paginates_read_only(monkeypatch):
     requests = mock_x(monkeypatch, reply(ME), reply(FIRST), reply(LAST))
     pages = list(x_pages(TOKEN, "start"))
+    assert all(p["account"] == "42" for p in pages)
     assert [page["data"] for page in pages] == [FIRST["data"], LAST["data"]]
     assert [r.url.path for r in requests] == ["/2/users/me"] + ["/2/users/42/bookmarks"] * 2
     assert [r.url.params.get("pagination_token") for r in requests] == [None, "start", "a"]
@@ -207,6 +208,9 @@ def test_published_guide_links_only_to_visible_sections(monkeypatch):
     publish(REPO, Batch(tips=[tip, BATCH.tips[-1]]))
     additions = commits[0]["fileChanges"]["additions"]
     guide = next(b64decode(item["contents"]).decode() for item in additions if item["path"] == "BookmarXiv.md")
+    index = guide.split("# interview-notes\n", 1)[0]
+    assert "[interview-notes](#interview-notes)" in index
+    assert "[rendering-stills](#rendering-stills)" in index
     assert "Related topics: [interview-notes](#interview-notes)" in guide
     assert "# interview-notes\n" in guide and "](#missing)" not in guide
 
@@ -354,3 +358,50 @@ def test_publishing_stops_on_a_stale_head(monkeypatch, capsys):
     out, err = capsys.readouterr()
     assert "GitHub" in err and "private-" not in out + err
     assert attempts == [OID]
+
+
+@pytest.mark.parametrize("text", [TOKEN, f"{TOKEN}\n"], ids=["bare", "newline"])
+def test_x_token_reads_rotated_file_between_pages(monkeypatch, tmp_path, text):
+    from bmxv.sources import x_token
+
+    path = tmp_path / "secret-path"
+    path.touch(mode=0o600)
+    monkeypatch.delenv("BMXV_X_TOKEN", raising=False)
+    monkeypatch.setenv("BMXV_X_TOKEN_FILE", str(path))
+    path.write_text(text)
+    assert x_token() == TOKEN
+    path.write_text(f"rotated-{text}")
+    assert x_token() == f"rotated-{TOKEN}"
+    monkeypatch.setenv("BMXV_X_TOKEN", "env-token")
+    assert x_token() == "env-token"
+
+
+@pytest.mark.parametrize(("text", "mode", "relative"), [
+    (None, 0o600, False), ("\n", 0o600, False), (TOKEN, 0o600, True),
+    (TOKEN, 0o640, False), (TOKEN, 0o604, False),
+], ids=["missing", "empty", "relative", "group-readable", "world-readable"])
+def test_x_token_rejects_unsafe_file_without_leaking(monkeypatch, tmp_path, text, mode, relative):
+    from bmxv.sources import SourceError, x_token
+
+    path = tmp_path / "secret-path"
+    if text is not None:
+        path.write_text(text)
+        path.chmod(mode)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.delenv("BMXV_X_TOKEN", raising=False)
+    monkeypatch.setenv("BMXV_X_TOKEN_FILE", path.name if relative else str(path))
+    with pytest.raises(SourceError) as error:
+        x_token()
+    assert path.name not in str(error.value) and TOKEN not in str(error.value)
+
+
+@pytest.mark.parametrize(("status", "args", "hint"), [
+    (401, [], "renew"), (429, [], "rate limit"), (400, ["--cursor", "a"], "--restart"),
+])
+def test_x_cli_read_errors_give_safe_hints(monkeypatch, capsys, status, args, hint):
+    monkeypatch.setenv("BMXV_X_TOKEN", TOKEN)
+    mock_x(monkeypatch, reply(ME), reply({"title": "private-error"}, status))
+    assert invoke(monkeypatch, "x", *args) == 1
+    out, err = capsys.readouterr()
+    assert hint in err.lower()
+    assert TOKEN not in out + err and "private-error" not in out + err

@@ -72,9 +72,11 @@ def test_missing_client_names_the_dependency_and_never_receives_x_token(monkeypa
 
     def missing(executable, argv):
         assert "BMXV_X_TOKEN" not in os.environ
+        assert "BMXV_X_TOKEN_FILE" not in os.environ
         raise FileNotFoundError
 
     monkeypatch.setenv("BMXV_X_TOKEN", "secret")
+    monkeypatch.setenv("BMXV_X_TOKEN_FILE", "private-path")
     monkeypatch.setattr(sys, "argv", ["bmxv", "claude", "--demo"])
     monkeypatch.setattr(os, "execvp", missing)
     assert main() == 1

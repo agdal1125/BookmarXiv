@@ -25,6 +25,18 @@ def parse_args():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init", help="create or check your private archive")
     commands.add_parser("curator", help="print the instructions for your designated agent")
+    sync = commands.add_parser("sync", help="check, resume or run a private GitHub bookmark sync")
+    mode = sync.add_mutually_exclusive_group()
+    mode.add_argument("--status", action="store_true", help="show progress without private details (default)")
+    mode.add_argument("--request", action="store_true", help="print the private request for a connected curator")
+    mode.add_argument("--apply", action="store_true", help="commit one reviewed page from stdin")
+    mode.add_argument("--agent", nargs=argparse.REMAINDER, help="trusted curator program and arguments, placed last")
+    sync.add_argument("--restart", action="store_true", help="restart an expired cursor from the top")
+    sync.add_argument("--x-api", action="store_true", help="read X directly with a user token and send new posts to --agent")
+    sync.add_argument("--page-size", type=int, help="bookmarks per page, 1–100 (default 10, up to 100 for --apply)")
+    schedule = sync.add_mutually_exclusive_group()
+    schedule.add_argument("--every", type=int, metavar="MINUTES", help="repeat in the foreground and save the interval")
+    schedule.add_argument("--watch", action="store_true", help="repeat at the previously saved interval")
     rules = commands.add_parser("rules", help="read or update the curator's private filtering rules")
     edit = rules.add_mutually_exclusive_group()
     edit.add_argument("--set", action="store_true", help="replace filtering rules from stdin")
@@ -58,13 +70,11 @@ def load_batch(file: str) -> Batch:
 
 
 def read_x(args):
-    token = os.getenv("BMXV_X_TOKEN")
-    if not token:
-        print("Set BMXV_X_TOKEN to a read-only X user token or use your agent's X connector.", file=sys.stderr)
-        return 1
+    token = sources.x_token()
     count = partial = 0
     try:
         for page in sources.x_pages(token, args.cursor, page_size=args.page_size):
+            page.pop("account")
             print(json.dumps(page), flush=True)
             count += len(page["data"])
             partial += page.get("partial_errors", 0)
@@ -94,6 +104,9 @@ def run(args):
     repo = args.repo
     if not path and not repo and not getattr(args, "demo", False):
         repo = sources.personal_repo(create=args.command == "init")
+    if args.command == "sync":
+        from .sync import run_sync
+        return run_sync(repo, args)
     if args.command == "init":
         if repo:
             sources.remote(repo)
@@ -106,6 +119,7 @@ def run(args):
         from .clients import command
         argv = command(args.command, path, args.demo, repo)
         os.environ.pop("BMXV_X_TOKEN", None)
+        os.environ.pop("BMXV_X_TOKEN_FILE", None)
         try:
             return os.execvp(argv[0], argv)
         except FileNotFoundError:

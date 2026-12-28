@@ -136,9 +136,11 @@ class Archive(Record):
 
     def blocks(self, tip: Tip) -> bool:
         """Report whether a recorded verdict keeps this tip out of the archive."""
+        return tip.id in self.rejected or self.blocks_content(tip)
+
+    def blocks_content(self, tip: Tip) -> bool:
         return (
-            tip.id in self.rejected
-            or tip.topic in self.excluded
+            tip.topic in self.excluded
             or _fingerprint(tip.text) in self.failed
             or _topic_fingerprint(tip.topic, tip.text) in self.conflict_losers
         )

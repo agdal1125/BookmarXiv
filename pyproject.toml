@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "bmxv"
-version = "0.1.0"
+version = "0.2.0"
 description = "BookmarXiv turns curated X bookmarks into cited suggestions for your assistant."
 readme = "README.md"
 license = "MIT"
