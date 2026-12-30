@@ -7,7 +7,7 @@
 ## 준비할 것
 
 - **그록봇을 쓸 수 있는 요금제** · X 구독은 Premium 이상입니다. Free와 Plus에는 없습니다. ([공식 FAQ](https://docs.grok.com/grok-bot/faq))
-- **X 플러그인 연결** · 그록봇에서 X 플러그인을 추가하고 북마크한 계정으로 로그인하세요. 공식 문서는 북마크를 읽을 때 [X API 크레딧](https://docs.grok.com/grok-bot/troubleshooting.md)이 든다고 안내합니다. 실패하면 [X 개발자 콘솔](https://console.x.com)에서 잔액을 확인하세요.
+- **X 플러그인 연결** · 그록봇에서 X 플러그인을 추가하고 북마크한 계정으로 로그인하세요. 북마크를 읽을 때 X API 크레딧을 요구할 수 있습니다. [공식 문서](https://docs.grok.com/grok-bot/troubleshooting.md)는 필요하다고 안내하지만, 요건이 없어졌다는 [보도](https://smartscope.blog/en/blog/grok-bot-x-connector-developer-account-requirements-free-2026/)도 있습니다. 읽기에 실패하면 [X 개발자 콘솔](https://console.x.com)에서 잔액을 확인하세요.
 - **GitHub 계정** · 팁을 비공개로 보관할 곳입니다.
 
 로그인은 직접 하고 비밀번호나 토큰을 채팅에 넣지 마세요. 그록봇의 컴퓨터에 GitHub로 로그인하면 **내 모든 봇이 그 로그인을 함께 쓰고**, 보관함 외의 저장소에도 접근할 수 있습니다.
@@ -94,5 +94,5 @@ bmxv skill install까지 실행하고 저장된 주제 목록을 보여 줘.
 ## 알아둘 점
 
 - 그록봇 컴퓨터가 업데이트되면 설치한 프로그램이 지워질 수 있습니다. 보관함은 GitHub에 있어 그대로 남습니다.
-- 검토에는 그록봇 사용량이, 북마크 읽기에는 X API 크레딧이 듭니다. 이미 검토한 글은 다시 검토하지 않습니다.
+- 검토에는 그록봇 사용량이 듭니다. 북마크 읽기에는 X API 크레딧이 들 수 있습니다. 이미 검토한 글은 다시 검토하지 않습니다.
 - 멈추려면 그록봇에서 루틴을 끄세요.
