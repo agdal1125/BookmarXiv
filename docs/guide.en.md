@@ -90,7 +90,7 @@ Optionally, run `bmxv rules --set`, enter something like the text below, and fin
 
 ## 3. Import your bookmarks
 
-**You don't need an X API key, a developer account, or GrokBot.** Choose one agent to handle the review. Web searches use only public facts. Nothing is posted to X, and no bookmarks are added or removed.
+To collect with Grok Bot or the X API, see the [README](../README.en.md#collect). This section covers how to import without either. Choose one agent to handle the review. Web searches use only public facts. Nothing is posted to X, and no bookmarks are added or removed.
 
 > **X access**　Start with one or two posts you copied yourself. `bmxv capture` reads saved files without contacting X. Under the [X Terms of Service](https://x.com/en/tos), crawling or scraping with the Chrome extension or an agent requires prior written permission even for your own account. The [automation rules](https://help.x.com/en/rules-and-policies/x-automation) warn that scripting the website can result in account suspension.
 
@@ -176,6 +176,8 @@ The agent checks threads, quoted posts, images, directly linked pages, and any a
 <a name="sync"></a>
 
 ## 5. Update regularly
+
+**To just bookmark posts on X and leave the rest to BookmarXiv**, connect [automatic collection (Korean only)](auto.md). It isn't in the v0.4.0 package, so until the next release, [install the development version](../README.en.md#x-api). The steps below are for setting it up yourself.
 
 **Which command should I run?**
 
