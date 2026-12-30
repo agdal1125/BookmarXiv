@@ -88,7 +88,7 @@ bmxv sync --status
 
 ## 3. 导入我的书签
 
-**不需要 X API 密钥、开发者账号或 GrokBot。** 请选定一个负责审阅的智能体。网络搜索只使用公开事实。不会在 X 上发帖，也不会添加或删除书签。
+用 Grok Bot 或 X API 收集的方法请看 [README](../README.zh.md#collect)。这里介绍两者都不用时的导入方法。请选定一个负责审阅的智能体。网络搜索只使用公开事实。不会在 X 上发帖，也不会添加或删除书签。
 
 > **访问 X**　建议先试一两条手动复制的帖子。`bmxv capture` 读取本地文件时不会连接 X。根据 [X 服务条款](https://x.com/en/tos)，即使是自己的账号，通过 Chrome 扩展程序或智能体爬取或抓取内容也须事先获得书面许可。[自动化规则](https://help.x.com/en/rules-and-policies/x-automation) 提醒，在网站上使用脚本可能导致账号被停用。
 
@@ -174,6 +174,8 @@ bmxv sync --capture bmxv-bookmarks.json --page-size 5 --agent claude -p --safe-m
 <a name="sync"></a>
 
 ## 5. 定期更新
+
+**如果只想在 X 上点收藏，其余都交给程序**，请连接[自动收集（仅韩语）](auto.md)。v0.4.0 安装包中没有此功能，下一版本发布前请[安装开发版](../README.zh.md#x-api)。下面是自行配置的方法。
 
 **应该运行哪条命令？**
 
