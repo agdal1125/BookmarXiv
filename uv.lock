@@ -50,6 +50,7 @@ name = "bmxv"
 version = "0.4.0"
 source = { editable = "." }
 dependencies = [
+    { name = "cryptography" },
     { name = "mcp" },
     { name = "pydantic" },
 ]
@@ -61,6 +62,7 @@ dev = [
 
 [package.metadata]
 requires-dist = [
+    { name = "cryptography", specifier = ">=44" },
     { name = "mcp", specifier = ">=1.30,<2" },
     { name = "pydantic", specifier = ">=2.10,<3" },
 ]

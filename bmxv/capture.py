@@ -181,5 +181,7 @@ def read_capture(file: str) -> Capture:
     try:
         raw = sys.stdin.buffer.read() if file == "-" else Path(file).read_bytes()
         return parse_capture(raw)
+    except FileNotFoundError:
+        raise SourceError("Capture file not found. Check the file name") from None
     except (ValueError, OSError, AssertionError):
         raise SourceError("Cannot read capture. Use the saved X bookmarks page or a valid capture file") from None
