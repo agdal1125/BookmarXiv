@@ -1,4 +1,4 @@
-![BookmarXiv. Your AI brings back the tips you bookmarked. Example of a suggested rewrite with a lighting tip added, its source, and Accept, Edit, and Keep original buttons.](assets/bookmarxiv-banner-en.png)
+![BookmarXiv. Collect with GrokBot. Use with any AI. Example of one tip kept from a promotional post, then used with its source in a prompt for Claude, Codex, or another AI.](assets/bookmarxiv-banner-en.png)
 
 # BookmarXiv
 
