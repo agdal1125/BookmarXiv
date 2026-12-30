@@ -51,7 +51,7 @@
 
 ## 1분 데모
 
-로그인 없이 가상 북마크로 먼저 써 보세요. Mac이나 Linux에서 됩니다.
+로그인 없이 가상 북마크로 먼저 써 보세요. Mac, Linux, Windows에서 됩니다.
 
 1. **터미널을 엽니다.** 명령을 글자로 입력하는 앱입니다. Mac에서는 ⌘ + 스페이스를 누르고 ‘터미널’을 검색하세요.
 2. **[uv](https://docs.astral.sh/uv/getting-started/installation/)를 설치합니다.** BookmarXiv를 내려받아 실행해 주는 프로그램입니다. 이미 있다면 건너뛰세요.
@@ -61,6 +61,12 @@
 uvx --python '>=3.11' --from \
   https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl \
   bmxv --lang ko demo "고객 인터뷰 내용을 요약해 줘."
+```
+
+**Windows**에서는 시작 메뉴에서 ‘PowerShell’을 열고 이 명령을 쓰세요.
+
+```powershell
+uvx --python ">=3.11" --from https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip bmxv --lang ko demo "고객 인터뷰 내용을 요약해 줘."
 ```
 
 추천 문장이 나오면 한 글자를 입력하고 Enter를 누르세요.
@@ -75,7 +81,7 @@ uvx --python '>=3.11' --from \
 
 ## AI에게 설치 맡기기
 
-Mac이나 Linux에서 [Codex](https://developers.openai.com/codex/quickstart/)나 [Claude Code](https://code.claude.com/docs/ko/quickstart)처럼 **내 컴퓨터에서 명령을 실행할 수 있는 AI**를 열어 주세요. 이런 AI를 ‘에이전트’라고 합니다. 웹 채팅만으로는 설치를 맡길 수 없으니, 먼저 보고 싶다면 터미널에서 [데모](#demo)를 실행해 보세요.
+Mac, Linux, Windows에서 [Codex](https://developers.openai.com/codex/quickstart/)나 [Claude Code](https://code.claude.com/docs/ko/quickstart)처럼 **내 컴퓨터에서 명령을 실행할 수 있는 AI**를 열어 주세요. 이런 AI를 ‘에이전트’라고 합니다. 웹 채팅만으로는 설치를 맡길 수 없으니, 먼저 보고 싶다면 터미널에서 [데모](#demo)를 실행해 보세요.
 
 <a name="import"></a>
 

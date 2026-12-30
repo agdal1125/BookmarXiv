@@ -44,6 +44,15 @@ uv tool install https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0
 bmxv demo
 ```
 
+**Windows**では、PowerShellで次の2行を実行してください。v0.4.0はWindowsに対応していないため、次のリリースまでは最新のソースからインストールします。
+
+```powershell
+uv tool install --python ">=3.11" https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip
+& "$(uv tool dir --bin)\bmxv.exe" --lang ja demo
+```
+
+このガイドのほかのコマンドはMacとLinux向けです。Windowsで`<`や`>`を使うコマンドは、文字化けを防ぐため、[Windowsの手順（韓国語）](../SETUP.md#windows)のように`cmd /c`で実行してください。npmでインストールしたClaude CodeやCodexは、`bmxv claude`や`bmxv codex`の代わりに`bmxv skill install`で接続してください。
+
 インストール後、デモはオフラインで動作します。`a`で承認、`e`で編集、`o`で原文を選択してください。出力されるのは最終プロンプトだけです。コマンドが見つからない場合は、`uv tool update-shell`を実行してターミナルを開き直してください。
 
 **プログラムも自動更新されますか？** `bmxv sync` で更新するのはアーカイブです。プログラムを更新するには、端末ごとに `uv tool install --force` の後に [リリース](https://github.com/agdal1125/BookmarXiv/releases) から選んだバージョンの `.whl` の URL を付けて実行してください。

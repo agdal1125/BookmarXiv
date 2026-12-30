@@ -29,6 +29,15 @@ uv tool install --python '>=3.11' \
 "$(uv tool dir --bin)/bmxv" --lang ko demo "하얀 강아지 사진을 만들어 줘."
 ```
 
+**Windows**에서는 PowerShell에서 다음 두 줄을 실행하세요. v0.4.0은 Windows를 지원하지 않아 다음 릴리스 전까지는 최신 소스로 설치합니다.
+
+```powershell
+uv tool install --python ">=3.11" https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip
+& "$(uv tool dir --bin)\bmxv.exe" --lang ko demo "하얀 강아지 사진을 만들어 줘."
+```
+
+이 설명서의 나머지 명령은 Mac과 Linux 기준입니다. Windows에서 `<`나 `>`로 파일을 주고받는 명령은 [Windows 절차](../SETUP.md#windows)처럼 `cmd /c`로 실행해야 한글이 깨지지 않습니다. npm으로 설치한 Claude Code나 Codex는 `bmxv claude`, `bmxv codex` 대신 `bmxv skill install`로 연결하세요.
+
 설치 후 데모는 오프라인에서 동작합니다. `a`로 수락하고, `e`로 수정하거나, `o`로 원문을 선택하세요. 선택한 문장을 출력하며 사진을 생성하지 않습니다. 다음 단계에서 `bmxv` 명령을 찾을 수 없으면 `uv tool update-shell`을 실행하고 터미널을 다시 여세요.
 
 <details>
@@ -425,4 +434,5 @@ MCP에서는 어시스턴트가 주제 목록을 보고 적합한 가이드를 �
 | Chrome 도구와 HTML 가져오기 | 모의 화면에서 네 언어, 계정 및 탭 전환, 중복 제거, 스크롤, 저장을 시험했습니다. 실제 Chrome에서 전체 목록 수집은 검증 전입니다. |
 | Claude Code와 Codex | 가상 북마크로 Codex의 자동 조회, 출처 제시와 선택 대기를 확인했습니다. Claude Code에서는 MCP 연결과 주제 조회를 확인했고, 이번 버전의 전체 제안 과정은 재검증 전입니다. |
 | 동기화와 검토 | 모의 시계로 반복 실행과 복구를 시험했습니다. 실제 Claude CLI로 가상 광고가 걸러지는지 확인했습니다. 무인 전체 실행은 검증 전입니다. |
+| Windows | GitHub의 Windows 환경에서 PowerShell 5.1과 7로 설치, 데모, 로컬 보관함, 한글 파일 입출력, 스킬 명령을 확인했습니다. 실제 Windows PC의 Claude Code와 Codex에서는 미검증입니다. |
 | GitHub Actions | 로컬 HTTPS 서버와 모의 GitHub로 페이지 저장, 재개, 계정 불일치, 리디렉션 차단을 확인했습니다. GitHub 실행기에서 실제 X 계정으로 돌린 결과는 미검증입니다. |

@@ -6,8 +6,10 @@
 
 ## 1. 실행할 곳과 필요한 정보 확인
 
-- 사용자가 설치하려는 Mac 또는 Linux에서 작업하는지 확인하세요. 원격 작업 공간에만 접근할 수 있다면 그 차이를 알리세요. 웹 채팅만 가능하면 [수동 설치](docs/guide.md#start)를 안내하고 실행했다고 말하지 마세요.
+- 사용자가 설치하려는 Mac, Linux 또는 Windows에서 작업하는지 확인하세요. 원격 작업 공간에만 접근할 수 있다면 그 차이를 알리세요. 웹 채팅만 가능하면 [수동 설치](docs/guide.md#start)를 안내하고 실행했다고 말하지 마세요.
 - 기존 BookmarXiv 폴더가 있으면 사용하세요. 링크만 받았다면 Git을 준비한 뒤 새 임시 폴더에 공식 저장소를 받아 루트로 이동하세요. 기존 작업 폴더를 덮어쓰지 마세요.
+
+**Windows라면** 아래 `sh` 명령 대신 [Windows에서 실행하기](#windows)의 명령을 쓰세요. 순서와 지켜야 할 내용은 같습니다.
 
 ```sh
 work=$(mktemp -d) &&
@@ -114,3 +116,53 @@ bookmarxiv topics
 - **실제로 확인한 결과만** 짧게 보고하세요. 데모 성공, 보관함 준비, 글 저장, AI 앱 연결은 각각 구분합니다. 데모의 MCP 확인만으로 현재 앱에 연결됐다고 말하지 마세요.
 
 > **보고 예시** · 한국어 예시와 보관함 조회를 확인했어요. [내 비공개 보관함]에 글 1개를 저장했고, 제외 0개, 보류 0개입니다. ‘사진 조명’ 팁과 원문 링크를 다시 읽었어요. 스킬도 설치했으니 다음부터는 평소처럼 `codex`로 시작하세요.
+
+<a name="windows"></a>
+
+## Windows에서 실행하기
+
+PowerShell 5.1과 7에서 쓸 수 있는 명령입니다. 1~4단계의 판단 기준과 금지 사항은 그대로 따르고 명령만 아래 것으로 바꾸세요. 관리자 권한은 필요 없습니다. WSL 안에서 작업 중이라면 Linux이므로 위의 `sh` 명령을 쓰세요.
+
+**1단계 · 내려받기** · Git이 없어도 됩니다.
+
+```powershell
+$work = Join-Path $env:TEMP ("bmxv-" + [Guid]::NewGuid())
+$null = New-Item -ItemType Directory $work
+Invoke-WebRequest -UseBasicParsing https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip -OutFile "$work\main.zip"
+Expand-Archive "$work\main.zip" $work
+Set-Location "$work\BookmarXiv-main"
+```
+
+**2단계 · 설치와 연결 확인** · 첫 줄은 데모까지, 나머지는 개인 보관함까지 요청받았을 때 씁니다. [설치 도우미](scripts/bootstrap.ps1)는 x64와 ARM64용 공식 배포본을 SHA-256으로 검사해 `%USERPROFILE%\.local\bin`에 설치합니다. v0.4.0은 Windows를 지원하지 않아, 다음 릴리스 전까지 [설치 스크립트](scripts/setup.ps1)는 내려받은 소스로 설치합니다.
+
+```powershell
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1
+
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\bootstrap.ps1 gh
+$env:Path += ";$env:USERPROFILE\.local\bin"
+gh api user --hostname github.com --jq .login
+$login = 'GITHUB_LOGIN'
+powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1 -GitHub $login
+```
+
+이후 명령에서 쓸 함수입니다. 새 셸에서는 다시 정의하세요.
+
+```powershell
+$env:Path += ";$env:USERPROFILE\.local\bin"
+$env:BMXV_BIN = "$(uv tool dir --bin)\bmxv.exe"
+$env:BMXV_REPO = "$login/BookmarXiv-archive"
+function bookmarxiv { & $env:BMXV_BIN --lang ko --repo $env:BMXV_REPO @args }
+```
+
+**3단계 · 글 검토** · PowerShell의 `|`와 `>`는 한글을 깨뜨릴 수 있습니다. 파일을 주고받을 때는 아래처럼 `cmd /c`를 쓰고, JSON 파일은 UTF-8로 저장하세요.
+
+```powershell
+$env:BMXV_DIR = Join-Path $env:TEMP ("bmxv-" + [Guid]::NewGuid())
+$null = New-Item -ItemType Directory $env:BMXV_DIR
+# %BMXV_DIR%\bmxv-bookmarks.json을 만든 뒤 실행하세요.
+cmd /d /c '"%BMXV_BIN%" --lang ko --repo %BMXV_REPO% sync --request --capture "%BMXV_DIR%\bmxv-bookmarks.json" --page-size 5 > "%BMXV_DIR%\request.json"'
+# 검토 결과를 %BMXV_DIR%\response.json에 쓴 뒤 실행하세요.
+cmd /d /c '"%BMXV_BIN%" --lang ko --repo %BMXV_REPO% sync --apply --capture "%BMXV_DIR%\bmxv-bookmarks.json" --page-size 5 < "%BMXV_DIR%\response.json"'
+```
+
+**4단계 · 다시 읽고 인계** · 위의 `bookmarxiv` 함수로 같은 명령을 실행하세요. npm으로 설치한 Claude Code나 Codex는 `bmxv claude`, `bmxv codex`로 열 수 없으니 `bookmarxiv skill install`로 연결하세요.
