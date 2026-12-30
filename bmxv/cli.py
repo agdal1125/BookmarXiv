@@ -113,6 +113,8 @@ def load_batch(file: str) -> Batch:
 
 
 def run(args):
+    if args.command == "auto" and args.step == "connect" and not args.archive and not args.repo:
+        args.repo = sources.personal_repo(create=True)
     if args.command == "curator":
         print(document("CURATOR"), end="")
         return
@@ -125,8 +127,6 @@ def run(args):
         from .capture import read_capture
         print(read_capture(args.file).model_dump_json())
         return
-    if args.command == "auto" and args.step == "connect" and not args.archive and not args.repo:
-        args.repo = sources.personal_repo(create=True)
     path = args.archive.expanduser().absolute() if args.archive and not args.repo else None
     repo = args.repo
     if not path and not repo and not getattr(args, "demo", False):
