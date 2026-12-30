@@ -4,6 +4,7 @@ import argparse
 import json
 import os
 import sys
+from datetime import date
 from pathlib import Path
 
 from pydantic import ValidationError
@@ -80,10 +81,41 @@ def parse_args():
         cmd.add_argument("--choice", choices=CHOICES, help=tr("accept, edit or keep the original"))
     commands.add_parser("schema", help=tr("show the JSON format for a reviewed batch"))
     capture = commands.add_parser("capture", help=tr("read a saved bookmarks page locally and print only the bookmark data"))
-    capture.add_argument("file", help=tr("saved HTML or BookmarXiv JSON file, or - for stdin"))
+    capture.add_argument("file", nargs="+", help=tr("saved HTML or BookmarXiv JSON file, or - for stdin"))
+    capture.add_argument("--match", action="append", default=[], metavar="WORD",
+                         help=tr("keep posts with this word; repeat for any of several"))
+    capture.add_argument("--exclude", action="append", default=[], metavar="WORD",
+                         help=tr("drop posts with this word; repeatable"))
+    capture.add_argument("--since", type=date.fromisoformat, metavar="YYYY-MM-DD",
+                         help=tr("posted on or after this UTC date (not the bookmark date)"))
+    capture.add_argument("--until", type=date.fromisoformat, metavar="YYYY-MM-DD",
+                         help=tr("posted on or before this UTC date (not the bookmark date)"))
+    capture.add_argument("--limit", type=int, metavar="N", help=tr("keep only the first N results"))
+    clip = commands.add_parser("clip", help=tr("add one copied post to a capture file, text from stdin"))
+    clip.add_argument("url", help=tr("link to the X post"))
+    clip.add_argument("--account", metavar="@HANDLE", help=tr("your own X handle, needed for a new file"))
+    clip.add_argument("--file", type=Path, default=Path("bmxv-bookmarks.json"),
+                      help=tr("capture file to extend (default bmxv-bookmarks.json)"))
+    triage = commands.add_parser("triage", help=tr("rank captured posts locally before an AI reviews them"))
+    triage.add_argument("file", help=tr("saved HTML or BookmarXiv JSON file, or - for stdin"))
+    triage.add_argument("--top", type=int, metavar="N", help=tr("keep only the first N results"))
+    triage.add_argument("--new", action="store_true", help=tr("leave out posts already reviewed in the archive"))
+    triage.add_argument("--output", type=Path, metavar="FILE",
+                        help=tr("save the ranked posts as a new capture file"))
     commands.add_parser("import", help=tr("apply a reviewed batch")).add_argument("file", help=tr("JSON path or - for stdin"))
     commands.add_parser("topics", help=tr("list visible topics"))
     commands.add_parser("show", help=tr("read a cited guide")).add_argument("topic")
+    find = commands.add_parser("find", help=tr("search saved tips by word, topic, status or author"))
+    find.add_argument("words", nargs="*", metavar="WORD", help=tr("every word must match"))
+    find.add_argument("--topic", help=tr("only this topic"))
+    find.add_argument("--status", choices=["verified", "untested", "tested", "disputed"], help=tr("only this status"))
+    find.add_argument("--author", metavar="@HANDLE", help=tr("only tips from this author's posts"))
+    find.add_argument("--limit", type=int, metavar="N", help=tr("keep only the first N results"))
+    stats = commands.add_parser("stats", help=tr("count saved tips and list what needs attention"))
+    stats.add_argument("--stale-days", type=int, default=180, metavar="DAYS",
+                       help=tr("flag tips not checked for more than this many days (default 180)"))
+    for cmd in (triage, find, stats):
+        cmd.add_argument("--json", action="store_true", help=tr("print JSON"))
     commands.add_parser("review", help=tr("list untested prompts and conflicts"))
     decision = commands.add_parser("decide", help=tr("record your choice for a tip or topic"))
     decision.add_argument("action", choices=["pass", "fail", "choose", "remove-topic"])
@@ -103,6 +135,40 @@ def load_batch(file: str) -> Batch:
     return Batch.model_validate_json(raw)
 
 
+def _triage(args, path, repo):
+    from .capture import Capture, read_capture
+    from .triage import as_json, rank, render
+    if args.top is not None and args.top < 1:
+        raise sources.SourceError("The limit must be at least 1")
+    capture = read_capture(args.file)
+    ranked = rank(capture.posts)
+    total = len(ranked)
+    if args.new:
+        from .sync import _snapshot, known
+        archive, state = _snapshot(repo)[::3] if repo else (read(path), None)
+        reviewed = known(archive, state)
+        ranked = [item for item in ranked if item.post.id not in reviewed]
+    fresh = len(ranked)
+    ranked = ranked[:args.top]
+    if args.output and ranked:
+        picked = Capture(format=capture.format, account=capture.account, posts=[item.post for item in ranked])
+        try:
+            # Never replace a file: the ranked subset could overwrite the full capture.
+            fd = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
+        except FileExistsError:
+            raise sources.SourceError("The output file already exists. Choose a new name") from None
+        with os.fdopen(fd, "w", encoding="utf-8") as file:
+            file.write(picked.model_dump_json(indent=2))
+    if args.json:
+        print(as_json(ranked))
+        return
+    print(tr("Posts: {total} · Already reviewed: {known} · Shown: {shown}",
+             total=total, known=total - fresh, shown=len(ranked)))
+    print(tr("Scores are a keyword-based guess at what to review first, not a fact check."))
+    if ranked:
+        print("\n" + render(ranked))
+
+
 def run(args):
     if args.command == "curator":
         print(document("CURATOR"), end="")
@@ -114,12 +180,25 @@ def run(args):
         return
     if args.command == "capture":
         from .capture import read_capture
-        print(read_capture(args.file).model_dump_json())
+        from .filters import combine, narrow
+        capture = narrow(combine([read_capture(file) for file in args.file]), match=args.match,
+                         exclude=args.exclude, since=args.since, until=args.until, limit=args.limit)
+        print(capture.model_dump_json())
         return
+    if args.command == "clip":
+        from .clip import clip
+        total, result = clip(args.url, read_prompt(tr("Post text")), args.account, args.file)
+        print(tr({"added": "Post added.", "updated": "Post updated.", "unchanged": "Post already saved."}[result]),
+              tr("Posts in the capture file: {count}", count=total))
+        return
+    if args.command == "triage" and not args.new:
+        return _triage(args, None, None)
     path = args.archive.expanduser().absolute() if args.archive and not args.repo else None
     repo = args.repo
     if not path and not repo and not getattr(args, "demo", False):
         repo = sources.personal_repo(create=args.command == "init")
+    if args.command == "triage":
+        return _triage(args, path, repo)
     if args.command == "sync":
         from .sync import run_sync
         return run_sync(repo, args)
@@ -186,6 +265,15 @@ def run(args):
                 print(topic)
         case "show":
             print(guide(archive, args.topic), end="")
+        case "find":
+            from .find import as_json, find, render
+            tips = find(archive, args.words, topic=args.topic, status=args.status,
+                        author=args.author, limit=args.limit)
+            print(as_json(tips) if args.json else render(tips))
+        case "stats":
+            from .stats import render, summarize
+            summary = summarize(archive, stale_days=args.stale_days)
+            print(json.dumps(summary, ensure_ascii=False, indent=2) if args.json else render(summary))
         case "preview":
             if args.choice == "edit" and not sys.stdin.isatty():
                 raise sources.SourceError("Editing needs an interactive terminal")
