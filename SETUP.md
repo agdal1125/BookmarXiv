@@ -15,8 +15,12 @@ git clone --depth 1 --branch main https://github.com/agdal1125/BookmarXiv.git "$
 cd "$work/BookmarXiv"
 ```
 
-- `uv`와 개인 보관함용 `gh`가 있는지 확인하세요. 없는 도구만 허용된 패키지 관리자로 설치하세요. 예를 들어 Homebrew가 있으면 `brew install uv gh`를 쓸 수 있습니다. 다른 환경은 [uv](https://docs.astral.sh/uv/getting-started/installation/)와 [GitHub CLI](https://cli.github.com/)의 공식 설치 방법을 따르세요. 관리자 권한이나 셸 시작 파일 변경을 임의로 요구하지 마세요.
-- 개인 보관함을 요청했다면 `gh api user --hostname github.com --jq .login`으로 현재 사용자명만 확인하세요. 로그인이 필요하면 사용자가 자기 터미널에서 `gh auth login --hostname github.com --web`을 실행하고 브라우저에서 직접 인증하도록 하세요. 비밀번호, 토큰, 쿠키, 인증 코드는 받거나 출력하지 마세요.
+**링크와 설치 요청만 받았다면** 계정이나 북마크를 기다리지 말고 아래 2단계의 `sh scripts/setup.sh`부터 실행하세요. 데모만 요청했다면 거기서 끝내세요. 링크만 있고 작업 의도가 불분명하면 설치를 원하는지 먼저 확인하세요.
+
+[설치 도우미](scripts/bootstrap.sh)는 필요한 도구가 없을 때 공식 배포본의 SHA-256을 검사해 `$HOME/.local/bin`에 설치합니다. macOS와 glibc Linux의 x86_64·ARM64를 지원합니다. HTTPS 다운로드에 curl, 압축 해제에 tar와 gzip(맥용 gh는 unzip), 검증에 sha256sum 또는 shasum이 필요합니다. 시스템 설정이나 셸 시작 파일은 수정하지 않습니다. 다른 환경에서는 [uv](https://docs.astral.sh/uv/getting-started/installation/)와 [GitHub CLI](https://cli.github.com/)의 공식 설치 방법을 따르세요.
+
+- **개인 보관함을 설정할 때만** GitHub CLI가 없으면 `sh scripts/bootstrap.sh gh`를 실행하세요. 이후 모든 셸에서 `export PATH="$PATH:$HOME/.local/bin"`으로 새 도구를 찾을 수 있게 하세요. 사용자에게 실행 명령을 알려 줄 때도 필요하면 이 설정을 포함하세요.
+- 개인 보관함을 요청했다면 `gh api user --hostname github.com --jq .login`으로 현재 사용자명만 확인하세요. 일치하는 계정으로 이미 인증돼 있으면 다시 로그인하지 마세요. 로그인이 필요하면 사용자가 자기 터미널에서 `gh auth login --hostname github.com --web`을 실행하고 브라우저에서 직접 인증하도록 하세요. 비밀번호, 토큰, 쿠키, 인증 코드는 받거나 출력하지 마세요.
 - **빠진 정보만 한 번에** 물어보세요. 요청문에서 비워 둔 칸은 미입력으로 취급하세요. 제공한 GitHub 사용자명과 현재 계정이 일치하고 생성·재사용을 요청했다면 다시 묻지 마세요. 글을 나중에 주기로 했다면 보관함까지 준비하세요.
 
 > 지금 로그인한 GitHub 계정에 비공개 BookmarXiv-archive를 만들거나 기존 것을 써도 될까요? 첫 글도 정리하려면 본인의 X 아이디(@사용자명), 직접 복사한 글 링크와 본문을 함께 주세요. 공유해도 되는 글만 보내세요. 글은 나중에 주셔도 됩니다.
@@ -47,6 +51,7 @@ sh scripts/setup.sh --github "$login"
 이후 명령은 같은 셸에서 실행합니다. 새 셸에서는 확인한 값으로 변수를 다시 정의하세요. 아래 함수로 언어와 저장 대상을 고정합니다. 별도 보관함을 확인했다면 `repo`에는 그 저장소의 `OWNER/PRIVATE`를 사용하세요.
 
 ```sh
+export PATH="$PATH:$HOME/.local/bin"
 bmxv_bin="$(uv tool dir --bin)/bmxv"
 repo="$login/BookmarXiv-archive"
 bookmarxiv() { "$bmxv_bin" --lang ko --repo "$repo" "$@"; }

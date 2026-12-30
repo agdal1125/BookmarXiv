@@ -18,7 +18,15 @@ case "$#:${1-}" in
     *) fail '사용법  sh scripts/setup.sh [--github GITHUB_LOGIN]' ;;
 esac
 
-command -v uv >/dev/null || fail 'uv를 먼저 설치하세요. https://docs.astral.sh/uv/getting-started/installation/'
+case ":$PATH:" in
+    *":$HOME/.local/bin:"*) ;;
+    *) export PATH="$PATH:$HOME/.local/bin"
+       printf '%s\n' '새 터미널에서도 설치한 도구를 쓰려면 다음을 실행하세요.' 'export PATH="$PATH:$HOME/.local/bin"' ;;
+esac
+if ! command -v uv >/dev/null; then
+    sh "$(dirname "$0")/bootstrap.sh" uv ||
+        fail 'uv를 준비하지 못했습니다. https://docs.astral.sh/uv/getting-started/installation/'
+fi
 bin=$(uv tool dir --bin)
 tools=$(uv tool dir)
 bmxv="$bin/bmxv"
@@ -30,6 +38,9 @@ fi
 [ -x "$python" ] && [ "$bmxv" -ef "$tools/bmxv/bin/bmxv" ] ||
     fail '기존 bmxv가 uv로 설치한 도구와 다릅니다. 설치 경로를 확인하세요.'
 printf '실행 파일  %s\n' "$bmxv"
+if [ "$(command -v bmxv || true)" != "$bmxv" ]; then
+    printf '%s\n' '새 터미널에서 bmxv 명령을 찾지 못하면 위의 전체 경로를 사용하세요.'
+fi
 "$bmxv" --lang ko demo '하얀 강아지 사진을 만들어 줘.' --choice accept
 
 # Test the installed server over stdio, without opening a user's AI client.
@@ -55,7 +66,7 @@ print("가상 보관함에서 주제와 출처를 확인했습니다. (MCP)")
 PY
 
 [ "$#" -gt 0 ] || exit 0
-command -v gh >/dev/null || fail 'GitHub CLI를 설치하세요. https://cli.github.com/'
+command -v gh >/dev/null || sh "$(dirname "$0")/bootstrap.sh" gh || fail 'GitHub CLI를 설치하세요. https://cli.github.com/'
 login=$(gh api user --hostname github.com --jq .login 2>/dev/null) ||
     fail 'GitHub에 연결하지 못했습니다. 로그인하려면 gh auth login --hostname github.com --web 을 실행하세요.'
 [ "$login" = "$2" ] || fail '로그인 계정과 지정한 GitHub 사용자명이 다릅니다. 대소문자도 확인하세요.'

@@ -89,3 +89,35 @@ def test_setup_refuses_local_override_or_wrong_account(setup, tmp_path):
     wrong, calls = setup("--github", "other")
     assert wrong.returncode and "로그인 계정" in wrong.stderr
     assert calls == ["install", "user"]
+
+
+@pytest.mark.parametrize("tool", ["uv", "gh"])
+def test_bootstrap_rejects_bad_download_and_preserves_installed_tool(tmp_path, tool):
+    import shutil
+
+    commands = tmp_path / "commands"
+    commands.mkdir()
+    for name in ("mkdir", "mktemp", "rm", "sha256sum", "shasum"):
+        if path := shutil.which(name):
+            (commands / name).symlink_to(path)
+    executable(commands / "uname", 'case "$1" in -s) echo Linux ;; -m) echo x86_64 ;; esac')
+    executable(commands / "curl", """
+while [ "$1" != -o ]; do shift; done
+echo corrupted > "$2"
+echo download >> "$HOME/events"
+""")
+    executable(commands / "tar", 'echo extracted >> "$HOME/events"')
+
+    def install():
+        return subprocess.run(
+            ["/bin/sh", "scripts/bootstrap.sh", tool], cwd=ROOT, capture_output=True,
+            env={"HOME": str(tmp_path), "PATH": str(commands)}, timeout=10,
+        )
+
+    assert install().returncode != 0
+    binary = tmp_path / ".local" / "bin" / tool
+    assert not list(binary.parent.iterdir())
+    executable(binary, "exit 17")
+    assert install().returncode == 0
+    assert binary.read_text().endswith("exit 17")
+    assert (tmp_path / "events").read_text().splitlines() == ["download"]

@@ -32,9 +32,9 @@ uv tool install --python '>=3.11' \
 <details>
 <summary>이미 이 저장소를 내려받았다면 설치와 연결을 한 번에 확인할 수 있습니다.</summary>
 
-저장소의 맨 위 폴더에서 `sh scripts/setup.sh`를 실행하세요. [설치 스크립트](../scripts/setup.sh)가 uv로 설치한 `bmxv`를 재사용하거나 새로 설치하고, 데모 실행과 가상 보관함 조회를 확인합니다. AI 앱의 설정은 변경하지 않습니다.
+저장소의 맨 위 폴더에서 `sh scripts/setup.sh`를 실행하세요. uv가 없으면 [설치 스크립트](../scripts/setup.sh)가 사용자 폴더에 먼저 설치합니다. 이어서 `bmxv`를 재사용하거나 새로 설치하고, 데모 실행과 가상 보관함 조회를 확인합니다. AI 앱의 설정은 변경하지 않습니다.
 
-개인 보관함도 준비하려면 [GitHub CLI](https://cli.github.com/)로 로그인하고 `sh scripts/setup.sh --github GITHUB_LOGIN`에서 `GITHUB_LOGIN`을 본인의 GitHub 사용자명으로 바꾸세요. 로그인 계정이 일치하면 2단계의 기본 비공개 보관함을 만들거나 확인합니다. 성공하면 [3단계](#import)로 넘어가세요.
+개인 보관함도 준비하려면 `sh scripts/bootstrap.sh gh`로 GitHub CLI를 준비하고, 필요하면 `export PATH="$PATH:$HOME/.local/bin"`을 실행하세요. [GitHub CLI](https://cli.github.com/)로 로그인하고 `sh scripts/setup.sh --github GITHUB_LOGIN`에서 `GITHUB_LOGIN`을 본인의 GitHub 사용자명으로 바꾸세요. 로그인 계정이 일치하면 2단계의 기본 비공개 보관함을 만들거나 확인합니다. 성공하면 [3단계](#import)로 넘어가세요.
 
 </details>
 
