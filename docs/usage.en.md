@@ -151,7 +151,7 @@ These features are not in the v0.4.0 package. They will be available from the ne
 
 - **Collect and sort** · `bmxv clip` gathers copied posts into a file, and `bmxv triage` moves the more useful-looking posts to the top before you send them to an AI. The order is a guess based on words, not a fact check.
 - **Search your archive** · Search tips with `bmxv find` and see an overview with `bmxv stats`.
-- **Automatic collection** · Connect once with `bmxv auto connect`, and GitHub fetches and reviews new bookmarks every 6 hours. It needs an X developer app with API credits, plus a Claude subscription or API key. It hasn't been tested with a real account yet.
+- **Automatic collection** · Connect once with `bmxv auto connect`, and GitHub fetches and reviews new bookmarks every 6 hours. It needs an X developer app with API credits, plus a Claude subscription or API key. It hasn't been tested with a real account yet. [Details (Korean only)](auto.md)
 
 ## When you're stuck
 

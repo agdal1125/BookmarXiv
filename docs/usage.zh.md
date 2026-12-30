@@ -151,7 +151,7 @@ bmxv rules --set
 
 - **收集与筛选** · `bmxv clip` 把复制的帖子汇总到文件，`bmxv triage` 在交给 AI 之前把看起来更实用的帖子排到前面。这是根据词语推测的顺序，不是事实核查。
 - **搜索归档库** · 用 `bmxv find` 搜索技巧，用 `bmxv stats` 查看概况。
-- **自动收集** · 用 `bmxv auto connect` 连接一次后，GitHub 每 6 小时获取并审阅新书签。需要 X 开发者应用和 API 额度，以及 Claude 订阅或 API 密钥。尚未用真实账号测试。
+- **自动收集** · 用 `bmxv auto connect` 连接一次后，GitHub 每 6 小时获取并审阅新书签。需要 X 开发者应用和 API 额度，以及 Claude 订阅或 API 密钥。尚未用真实账号测试。[详情（仅韩语）](auto.md)
 
 ## 遇到问题时
 
