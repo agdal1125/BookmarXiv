@@ -56,6 +56,9 @@ def parse_args():
     commands = parser.add_subparsers(dest="command", required=True)
     commands.add_parser("init", help=tr("create or check your private archive"))
     commands.add_parser("curator", help=tr("print the instructions for your designated agent"))
+    skill = commands.add_parser("skill", help=tr("install skills so ordinary Claude Code and Codex sessions use your archive"))
+    skill.add_argument("action", choices=["install", "remove"], help=tr("install or refresh, or remove the skills"))
+    skill.add_argument("--app", choices=["claude", "codex"], help=tr("only this assistant (default: every one found)"))
     sync = commands.add_parser("sync", help=tr("check, resume or run a private GitHub bookmark sync"))
     mode = sync.add_mutually_exclusive_group()
     mode.add_argument("--status", action="store_true", help=tr("show progress without private details (default)"))
@@ -93,9 +96,6 @@ def parse_args():
     for name, purpose in clients.items():
         client = commands.add_parser(name, help=tr(purpose))
         client.add_argument("--demo", action="store_true", help=tr("use fictional bookmarks"))
-    skill = commands.add_parser("skill", help=tr("install skills so ordinary Claude Code and Codex sessions use your archive"))
-    skill.add_argument("action", choices=["install", "remove"], help=tr("install or refresh, or remove the skills"))
-    skill.add_argument("--app", choices=["claude", "codex"], help=tr("only this assistant (default: every one found)"))
     for cmd in commands.choices.values():
         cmd.add_argument("--lang", choices=LANGUAGES, help=argparse.SUPPRESS)
     return parser.parse_args()
@@ -106,33 +106,14 @@ def load_batch(file: str) -> Batch:
     return Batch.model_validate_json(raw)
 
 
-def _skill(args, path, repo):
-    from . import skill
-    if args.action == "remove":
-        files = skill.remove([args.app] if args.app else list(skill.APPS))
-        done = "Skills removed." if files else "No bmxv skills to remove."
-    else:
-        apps = [args.app] if args.app else skill.detected()
-        if not apps:
-            raise sources.SourceError("No Claude Code or Codex found. Install one, or choose it with --app")
-        # Check the archive now so a broken connection is not discovered mid-task.
-        if repo:
-            sources.remote(repo)
-        else:
-            read(path)
-        files = skill.install(apps, path, repo)
-        done = "Skills installed. Start claude or codex as usual."
-    print(*files, tr(done), sep="\n")
-
-
 def run(args):
-    if args.command == "skill" and args.action == "remove":
-        return _skill(args, None, None)
     if args.command == "curator":
         print(document("CURATOR"), end="")
         return
     if args.command == "demo":
         return preview(example(), args.prompt, args.choice)
+    if args.command == "skill" and args.action == "remove":
+        return _skill(args, None, None)
     if args.command == "schema":
         print(json.dumps(Batch.model_json_schema(), indent=2))
         return
@@ -222,6 +203,25 @@ def run(args):
                 if tip.status in {"disputed", "untested"}:
                     print(f"{tip.topic} / {tip.conflict or tr(tip.status)} / {tip.id}\n{tip.text}")
                     print(*tip.sources, *tip.evidence, sep="\n", end="\n\n")
+
+
+def _skill(args, path, repo):
+    from . import skill
+    if args.action == "remove":
+        files = skill.remove([args.app] if args.app else list(skill.APPS))
+        done = "Skills removed." if files else "No bmxv skills to remove."
+    else:
+        apps = [args.app] if args.app else skill.detected()
+        if not apps:
+            raise sources.SourceError("No Claude Code or Codex found. Install one, or choose it with --app")
+        # Check the archive now so a broken connection is not discovered mid-task.
+        if repo:
+            sources.remote(repo)
+        else:
+            read(path)
+        files = skill.install(apps, path, repo)
+        done = "Skills installed. Start claude or codex as usual."
+    print(*files, tr(done), sep="\n")
 
 
 def main():
