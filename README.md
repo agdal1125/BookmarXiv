@@ -1,3 +1,5 @@
+![BookmarXiv. 북마크한 팁, 필요할 때 AI가 꺼내 줍니다. 요청에 조명 팁을 더한 추천 프롬프트와 출처, 수락·수정·원문 사용 버튼 예시.](assets/bookmarxiv-banner-ko.png)
+
 # BookmarXiv
 
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh.md)
