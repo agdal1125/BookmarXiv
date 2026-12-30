@@ -35,9 +35,9 @@ This is the result of the [1-minute demo](#demo), laid out for easier reading. T
 
 ## How does it work?
 
-1. **Import** · Give your AI the posts you picked on X. You don't need an X API key or a developer account.
+1. **Import** · Paste the link and text of an X post into a Claude Code or Codex chat and say "review this and add it." You don't need an X API key or a developer account.
 2. **Review** · The AI filters out ads and looks for supporting evidence in public sources.
-3. **Save** · The remaining tips go into a private GitHub repository with their sources.
+3. **Save** · The remaining tips go, with their sources, into `BookmarXiv-archive`, a private repository on your own GitHub. The public `BookmarXiv` repository you are looking at is only for installation. Your tips are never uploaded here.
 4. **Use** · When you start something new, the AI finds relevant tips, shows you a suggested prompt, and waits for your choice.
 
 <details>
@@ -143,7 +143,7 @@ You'll find more examples in [everyday usage](docs/usage.en.md).
 
 <a name="sync"></a>
 
-**Do posts arrive just by bookmarking them on X?** No. You need to pick the posts you want organized and hand them to your AI. If you have a lot of posts or want to do this regularly, see the options below. [Import several posts from a file](docs/guide.en.md#import) · [Update regularly](docs/guide.en.md#sync)
+**Do posts arrive just by bookmarking them on X?** No. You need to paste the link and text of each post you want organized into a Claude Code or Codex chat. If you have a lot of posts or want to do this regularly, see the options below. [Import several posts from a file](docs/guide.en.md#import) · [Update regularly](docs/guide.en.md#sync)
 
 <a name="faq"></a>
 <a name="actions"></a>
