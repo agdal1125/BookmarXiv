@@ -105,3 +105,11 @@ def test_output():
         {"url": ranked[0].post.url, "score": 3, "reasons": ["prompt", "image"], "text": ranked[0].post.text}]
     assert "가" in as_json(ranked)
     assert render([]) == "" and as_json([]) == "[]"
+
+
+@pytest.mark.parametrize("text", ["1" * 20000, "１" * 20000, "①a\n" * 6600])
+def test_long_input_stays_fast(text):
+    from time import perf_counter
+    start = perf_counter()
+    rank([Post(url="https://x.com/writer/status/2000000000000000001", text=text)])
+    assert perf_counter() - start < 3

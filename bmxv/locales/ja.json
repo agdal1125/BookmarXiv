@@ -220,5 +220,8 @@
   "Never matched by preview, no search phrases ({count})": "検索フレーズがなく、プレビューで提案されないヒント ({count} 件)",
   "Nothing needs attention.": "対応が必要な項目はありません。",
   "Needs attention": "対応が必要な項目",
-  "Next: {command}": "次のコマンド: {command}"
+  "Next: {command}": "次のコマンド: {command}",
+  "Capture file not found. Check the file name": "保存ファイルが見つかりません。ファイル名を確認してください",
+  "Cannot write the output file. Check that its folder exists": "出力ファイルを書き込めません。保存先のフォルダーがあるか確認してください",
+  "Every post was already reviewed. No file written": "すべてレビュー済みのため、ファイルは作成しませんでした"
 }

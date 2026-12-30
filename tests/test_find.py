@@ -34,7 +34,7 @@ def test_every_word_must_match_in_any_field():
     saved = example()
     assert ids(saved, ["CAPTUR", "canvas"]) == ["capture-frame"]
     assert ids(saved, ["말티즈"]) == ["side-light"]
-    assert ids(saved, ["bookmark/3"]) == ["trace-quotes"]
+    assert ids(saved, ["interview-notes"]) == ["trace-quotes"]
     assert ids(saved, ["ｑｕｏｔｅ", " "]) == ["trace-quotes"]
     assert not find(saved, ["canvas", "absent"])
     located = tip("a", locations={"https://x.com/Some_One/status/1": "Second reply"})
@@ -94,3 +94,12 @@ def test_json():
     assert item["checked"] == "2026-12-28"
     assert "한글" in as_json([tip("a", "한글")])
     assert as_json([]) == "[]"
+
+
+def test_url_boilerplate_does_not_match():
+    from bmxv.archive import Archive, Tip
+    tip = Tip(id="soft", topic="light", text="Use soft shadows.", status="untested",
+              sources=["https://x.com/alice/status/123"], checked="2026-12-28")
+    archive = Archive(tips={"soft": tip})
+    assert not find(archive, ["status"]) and not find(archive, ["com"])
+    assert find(archive, ["@alice"]) == find(archive, ["https://x.com/alice/status/123?s=20"]) == [tip]

@@ -79,3 +79,9 @@ def test_new_messages_are_translated():
                  and isinstance(call.args[0].value, str)
                  and getattr(call.func, "id", getattr(call.func, "attr", "")) in {"tr", "SourceError"}}
     assert keys and keys <= _catalog("ko").keys()
+
+
+def test_output_failures_are_explained(run):
+    run("clip", URL, "--account", "@me", stdin="Saved tip text for later")
+    assert "folder" in run("triage", "bmxv-bookmarks.json", "--output", "missing/p.json", code=1)
+    assert "not found" in run("capture", "missing.json", code=1)

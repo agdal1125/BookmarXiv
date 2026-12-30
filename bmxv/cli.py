@@ -150,13 +150,17 @@ def _triage(args, path, repo):
         ranked = [item for item in ranked if item.post.id not in reviewed]
     fresh = len(ranked)
     ranked = ranked[:args.top]
-    if args.output and ranked:
+    if args.output:
+        if not ranked:
+            raise sources.SourceError("Every post was already reviewed. No file written")
         picked = Capture(format=capture.format, account=capture.account, posts=[item.post for item in ranked])
         try:
             # Never replace a file: the ranked subset could overwrite the full capture.
             fd = os.open(args.output, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600)
         except FileExistsError:
             raise sources.SourceError("The output file already exists. Choose a new name") from None
+        except OSError:
+            raise sources.SourceError("Cannot write the output file. Check that its folder exists") from None
         with os.fdopen(fd, "w", encoding="utf-8") as file:
             file.write(picked.model_dump_json(indent=2))
     if args.json:
@@ -189,7 +193,8 @@ def run(args):
         from .clip import clip
         total, result = clip(args.url, read_prompt(tr("Post text")), args.account, args.file)
         print(tr({"added": "Post added.", "updated": "Post updated.", "unchanged": "Post already saved."}[result]),
-              tr("Posts in the capture file: {count}", count=total))
+              tr("Posts in the capture file: {count}", count=total),
+              sep="" if language.get() in {"ja", "zh"} else " ")
         return
     if args.command == "triage" and not args.new:
         return _triage(args, None, None)

@@ -109,3 +109,11 @@ def test_concurrent_clips_all_survive(file):
     with ThreadPoolExecutor(8) as pool:
         list(pool.map(lambda url: clip(url, "One", "@reader", file), urls))
     assert {post.url for post in read_capture(str(file)).posts} == set(urls)
+
+
+def test_shortened_copy_keeps_full_text(tmp_path):
+    file = tmp_path / "capture.json"
+    url = "https://x.com/writer/status/2000000000000000001"
+    clip(url, "Full text with every step", "@me", file)
+    assert clip(url, "Full text", None, file) == (1, "unchanged")
+    assert "every step" in file.read_text()

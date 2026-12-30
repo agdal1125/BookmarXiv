@@ -69,7 +69,8 @@ def _add(current: Capture | None, post: Post, account: str | None) -> tuple[Capt
     posts = list(current.posts)
     for i, old in enumerate(posts):
         if old.id == post.id:
-            if post.text in {"", old.text}:
+            # A shortened copy must not replace the full text.
+            if post.text in old.text:
                 return current, "unchanged"
             links = list(dict.fromkeys(old.links + post.links))
             posts[i] = old.model_copy(update={"text": post.text, "links": links})

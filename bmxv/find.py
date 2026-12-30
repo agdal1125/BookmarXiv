@@ -1,6 +1,7 @@
 """Search the tips saved in an archive, locally."""
 
 import json
+import re
 from unicodedata import normalize
 
 from .archive import Archive, Tip, visible
@@ -16,13 +17,18 @@ def _fold(text: str) -> str:
     return normalize("NFKC", text).casefold()
 
 
+def _posts(tip: Tip) -> list[str]:
+    """Search author and post ID only, or "status" and "com" would match every tip."""
+    return [f"@{url.split('/')[3]} {url.rsplit('/', 1)[-1]}" for url in tip.sources if url.startswith("https://x.com/")]
+
+
 def _rank(tip: Tip, words: list[str]) -> int | None:
     """Rank by the narrowest fields holding every word; None means no match."""
     searched = ""
     fields = (
         [tip.text],
         [tip.id, tip.topic],
-        [*(phrase for group in tip.when for phrase in group), *tip.sources, *tip.locations.values()],
+        [*(phrase for group in tip.when for phrase in group), *_posts(tip), *tip.locations.values()],
     )
     for rank, values in enumerate(fields):
         # A newline keeps a word from matching across two fields.
@@ -50,6 +56,8 @@ def find(
     if limit is not None and limit < 1:
         raise SourceError("The limit must be at least 1")
     words = [folded for word in words if (folded := _fold(word).strip())]
+    # A pasted post link means its ID.
+    words = [re.sub(r"https?://\S+/status/([0-9]+)\S*", r"\1", word) for word in words]
     ranked = [
         (rank, STATUS_ORDER.index(tip.status), -tip.checked.toordinal(), tip)
         for tip in (archive.tips.values() if status == "disputed" else visible(archive))

@@ -34,7 +34,7 @@ def summarize(archive: Archive, *, stale_days: int = 180, today: date | None = N
     for tip in tips:
         if tip.status == "disputed":
             conflicts[tip.topic, tip.conflict].append(tip.id)
-    stale = sorted((tip for tip in tips if (today - tip.checked).days > stale_days),
+    stale = sorted((tip for tip in visible(archive) if (today - tip.checked).days > stale_days),
                    key=lambda tip: (tip.checked, tip.id))
     return {
         "tips": len(tips),
