@@ -22,6 +22,7 @@ BAD_DATA = [
 def archive(tmp_path, monkeypatch):
     path = tmp_path / "archive.json"
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     monkeypatch.setenv("BMXV_ARCHIVE", str(path))
     return path
 

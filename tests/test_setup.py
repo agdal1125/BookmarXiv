@@ -9,6 +9,7 @@ from pathlib import Path
 
 import pytest
 
+pytestmark = pytest.mark.skipif(os.name == "nt", reason="windows.ps1 covers setup.ps1")
 ROOT = Path(__file__).resolve().parents[1]
 
 

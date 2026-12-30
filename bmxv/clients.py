@@ -2,11 +2,15 @@
 
 import json
 import os
+import shutil
+import signal
+import subprocess
 import sys
 import tomllib
 from pathlib import Path
 
 from .i18n import language, tr
+from .sources import SourceError
 
 
 def _codex_instructions_set() -> bool:
@@ -14,6 +18,8 @@ def _codex_instructions_set() -> bool:
     home = Path(os.getenv("CODEX_HOME") or "~/.codex").expanduser()
     cwd = Path.cwd()
     configs = [Path("/etc/codex/config.toml"), home / "config.toml"]
+    if os.name == "nt" and (shared := os.getenv("ProgramData")):
+        configs.append(Path(shared) / "OpenAI/Codex/config.toml")
     configs.extend(folder / ".codex/config.toml" for folder in (cwd, *cwd.parents))
     for file in configs:
         try:
@@ -65,3 +71,19 @@ def command(app: str, path: Path | None, demo: bool, repo: str | None = None) ->
         return argv
 
     raise ValueError(f"unsupported app: {app!r}")
+
+
+def launch(argv: list[str]) -> int | None:
+    """Hand the terminal to the app. Raises FileNotFoundError if it is not installed."""
+    if os.name != "nt":
+        return os.execvp(argv[0], argv)
+    # On Windows execvp returns to the shell at once and does not quote arguments.
+    program = shutil.which(argv[0])
+    if program is None:
+        raise FileNotFoundError(argv[0])
+    if not program.lower().endswith(".exe"):
+        # npm installs a .cmd file, and cmd.exe would mangle the quotes and line breaks in argv.
+        raise SourceError("This app was installed with npm, so it cannot be opened from here on Windows. "
+                          "Run bmxv skill install, then start the app as usual")
+    signal.signal(signal.SIGINT, signal.SIG_IGN)  # Ctrl+C belongs to the app.
+    return subprocess.call([program, *argv[1:]])

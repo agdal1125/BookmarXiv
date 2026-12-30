@@ -1,5 +1,6 @@
 """Private, resumable reviews. Missing items never authorize source removal."""
 
+import codecs
 import json
 import sys
 from collections import Counter
@@ -285,7 +286,7 @@ def _scan(repo, args, interval=None):
                 and state.seen == {p.id for p in capture.posts} and state.seen <= known(archive, state)):
             print(json.dumps(_report(state, head)))
             return
-        page = Page.model_validate_json(sys.stdin.buffer.read()) if args.apply else None
+        page = Page.model_validate_json(sys.stdin.buffer.read().removeprefix(codecs.BOM_UTF8)) if args.apply else None
         if page and page.capture_hash != digest:
             raise SourceError("Use the same --capture file for the request and the review")
         if page and state and _digest(page.model_dump_json()) == state.last_page:

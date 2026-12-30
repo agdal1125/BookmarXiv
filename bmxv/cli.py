@@ -1,6 +1,8 @@
 """BookmarXiv command-line entry point."""
 
 import argparse
+import codecs
+import io
 import json
 import os
 import sys
@@ -144,7 +146,7 @@ def parse_args():
 
 def load_batch(file: str) -> Batch:
     raw = sys.stdin.buffer.read() if file == "-" else Path(file).read_bytes()
-    return Batch.model_validate_json(raw)
+    return Batch.model_validate_json(raw.removeprefix(codecs.BOM_UTF8))
 
 
 def _triage(args, path, repo):
@@ -247,14 +249,14 @@ def run(args):
     if args.command == "skill":
         return _skill(args, path, repo)
     if args.command in {"claude", "codex"}:
-        from .clients import command
+        from .clients import command, launch
         argv = command(args.command, path, args.demo, repo)
         # Older installations may still export credentials.
         for name in tuple(os.environ):
             if name.startswith("BMXV_X_"):
                 os.environ.pop(name)
         try:
-            return os.execvp(argv[0], argv)
+            return launch(argv)
         except FileNotFoundError:
             print(tr("Install {app} and sign in before launching it.", app=args.command), file=sys.stderr)
             return 1
@@ -341,7 +343,17 @@ def _skill(args, path, repo):
     print(*files, tr(done), sep="\n")
 
 
+def _use_utf8():
+    """Windows pipes default to a legacy code page that cannot hold every post."""
+    for stream, options in ((sys.stdin, {"encoding": "utf-8-sig"}), (sys.stdout, {"encoding": "utf-8", "newline": "\n"}),
+                            (sys.stderr, {"encoding": "utf-8"})):
+        if isinstance(stream, io.TextIOWrapper) and not stream.isatty():
+            stream.reconfigure(**options)
+
+
 def main():
+    if os.name == "nt":
+        _use_utf8()
     default = os.getenv("BMXV_LANG") or "ko"
     token = language.set(default if default in LANGUAGES else "ko")
     try:

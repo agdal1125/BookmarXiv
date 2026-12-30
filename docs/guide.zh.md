@@ -42,6 +42,15 @@ uv tool install https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0
 bmxv demo
 ```
 
+**在 Windows 上**，请在 PowerShell 中运行以下两行。v0.4.0 不支持 Windows，因此在下一版本发布前会安装最新源代码。
+
+```powershell
+uv tool install --python ">=3.11" https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip
+& "$(uv tool dir --bin)\bmxv.exe" --lang zh demo
+```
+
+本指南的其他命令以 Mac 和 Linux 为准。在 Windows 上，使用 `<` 或 `>` 的命令请像 [Windows 步骤（韩语）](windows.md)那样通过 `cmd /c` 运行，以免文字损坏。如果用 npm 安装了 Claude Code 或 Codex，请用 `bmxv skill install` 连接，而不是 `bmxv claude` 或 `bmxv codex`。
+
 安装后，演示可离线运行。按 `a` 接受，按 `e` 修改，按 `o` 使用原文。程序只输出最终提示词。如果找不到命令，请运行 `uv tool update-shell` 并重新打开终端。
 
 **程序也会自动更新吗？** `bmxv sync` 负责更新归档库。要更新程序，请从[发布页面](https://github.com/agdal1125/BookmarXiv/releases)复制所需版本的 `.whl` 地址，在每台设备上运行 `uv tool install --force`，后面接该地址。

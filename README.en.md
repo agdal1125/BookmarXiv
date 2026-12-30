@@ -53,7 +53,7 @@ This is the result of the [1-minute demo](#demo), laid out for easier reading. T
 
 ## 1-minute demo
 
-Try it first with fictional bookmarks, no sign-in needed. It works on Mac and Linux.
+Try it first with fictional bookmarks, no sign-in needed. It works on Mac, Linux and Windows.
 
 1. **Open a terminal.** This is an app where you type commands as text. On a Mac, press ⌘ + Space and search for "Terminal".
 2. **Install [uv](https://docs.astral.sh/uv/getting-started/installation/).** This program downloads and runs BookmarXiv. Skip this step if you already have it.
@@ -63,6 +63,12 @@ Try it first with fictional bookmarks, no sign-in needed. It works on Mac and Li
 uvx --python '>=3.11' --from \
   https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl \
   bmxv --lang en demo "Summarize the customer interview notes."
+```
+
+**On Windows**, open PowerShell from the Start menu and use this command instead.
+
+```powershell
+uvx --python ">=3.11" --from https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip bmxv --lang en demo "Summarize the customer interview notes."
 ```
 
 When the suggestion appears, type one letter and press Enter.
@@ -77,7 +83,7 @@ The demo shows the prompt you chose and then ends. Change the text in quotes to 
 
 ## Have your AI install it
 
-On a Mac or Linux computer, open **an AI that can run commands on your computer**, such as [Codex](https://developers.openai.com/codex/quickstart/) or [Claude Code](https://code.claude.com/docs/en/quickstart). This kind of AI is called an agent. Web chat alone can't do the installation, so if you'd like a look first, run the [demo](#demo) in a terminal.
+On a Mac, Linux or Windows computer, open **an AI that can run commands on your computer**, such as [Codex](https://developers.openai.com/codex/quickstart/) or [Claude Code](https://code.claude.com/docs/en/quickstart). This kind of AI is called an agent. Web chat alone can't do the installation, so if you'd like a look first, run the [demo](#demo) in a terminal.
 
 <a name="import"></a>
 

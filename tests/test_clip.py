@@ -1,4 +1,5 @@
 import json
+import os
 from concurrent.futures import ThreadPoolExecutor
 
 import pytest
@@ -24,7 +25,8 @@ def test_share_links_are_normalised(url, file):
     assert clip(url, "One", "@Reader", file) == (1, "added")
     capture = read_capture(str(file))
     assert (capture.account, capture.posts[0].url) == ("@reader", URL)
-    assert file.stat().st_mode & 0o777 == 0o600
+    if os.name != "nt":
+        assert file.stat().st_mode & 0o777 == 0o600
     assert list(file.parent.iterdir()) == [file]
 
 
