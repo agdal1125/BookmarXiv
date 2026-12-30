@@ -1,6 +1,8 @@
-# BookmarXiv 사용 설명서
+# BookmarXiv 상세 설명서
 
-[처음 쓰는 분께](../README.md) · [에이전트용 설치 절차](../SETUP.md) · [검토 지침](../bmxv/CURATOR.md)
+[한국어](guide.md) · [English](guide.en.md) · [日本語](guide.ja.md) · [简体中文](guide.zh.md)
+
+[처음 쓰는 분께](../README.md) · [상황별 사용법](usage.md) · [에이전트용 설치 절차](../SETUP.md) · [검토 지침](../bmxv/CURATOR.md)
 
 직접 설치하거나 세부 설정을 바꿀 때 쓰는 설명서입니다. 이미 설치했다면 필요한 단계부터 시작하세요.
 
