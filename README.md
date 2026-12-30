@@ -65,14 +65,14 @@
 
 ```sh
 uvx --python '>=3.11' --from \
-  https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl \
+  https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl \
   bmxv --lang ko demo "고객 인터뷰 내용을 요약해 줘."
 ```
 
 **Windows**에서는 시작 메뉴에서 ‘PowerShell’을 열고 이 명령을 쓰세요.
 
 ```powershell
-uvx --python ">=3.11" --from https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip bmxv --lang ko demo "고객 인터뷰 내용을 요약해 줘."
+uvx --python ">=3.11" --from https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl bmxv --lang ko demo "고객 인터뷰 내용을 요약해 줘."
 ```
 
 추천 문장이 나오면 한 글자를 입력하고 Enter를 누르세요.
@@ -121,12 +121,12 @@ BookmarXiv는 무료 오픈소스입니다. X 구독과 API 크레딧, 검토에
 3. 터미널에서 아래 명령을 실행하고 안내를 따릅니다.
 
 ```sh
-uv tool install --force --python ">=3.11" https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip
+uv tool install --force --python ">=3.11" https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl
 gh auth refresh -h github.com -s workflow
 bmxv auto connect
 ```
 
-`bmxv auto`는 v0.4.0 설치본에 없어서 첫 줄에서 최신 개발 버전을 설치합니다. 실제 X 계정으로는 아직 시험하지 않았습니다. 앱 설정값과 멈추는 방법은 [자동 수집 안내](docs/auto.md)에 있습니다.
+`bmxv auto`는 v0.5.0부터 쓸 수 있습니다. 실제 X 계정으로는 아직 시험하지 않았습니다. 앱 설정값과 멈추는 방법은 [자동 수집 안내](docs/auto.md)에 있습니다.
 
 <a name="start"></a>
 

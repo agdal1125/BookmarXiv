@@ -63,14 +63,14 @@
 
 ```sh
 uvx --python '>=3.11' --from \
-  https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl \
+  https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl \
   bmxv --lang zh demo "总结客户访谈笔记。"
 ```
 
 **在 Windows 上**，请从开始菜单打开 PowerShell，改用下面的命令。
 
 ```powershell
-uvx --python ">=3.11" --from https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip bmxv --lang zh demo "总结客户访谈笔记。"
+uvx --python ">=3.11" --from https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl bmxv --lang zh demo "总结客户访谈笔记。"
 ```
 
 看到推荐提示词后，输入一个字母并按 Enter。
@@ -119,12 +119,12 @@ Grok Bot [包含在 X 订阅的 Premium、Super 和 Ultra 中](https://docs.grok
 3. 在终端运行下面的命令，然后按提示操作。
 
 ```sh
-uv tool install --force --python ">=3.11" https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip
+uv tool install --force --python ">=3.11" https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl
 gh auth refresh -h github.com -s workflow
 bmxv --lang zh auto connect
 ```
 
-v0.4.0 安装包中没有 `bmxv auto`，因此第一行会安装最新开发版。尚未用真实 X 账号测试。应用设置值和停止方法请看[自动收集指南（仅韩语）](docs/auto.md)。
+`bmxv auto` 需要 v0.5.0 或更高版本。尚未用真实 X 账号测试。应用设置值和停止方法请看[自动收集指南（仅韩语）](docs/auto.md)。
 
 <a name="start"></a>
 

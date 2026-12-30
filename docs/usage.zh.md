@@ -45,7 +45,7 @@
 
 ### 用 X API 自动收集
 
-这是不用 Grok Bot 的方法。连接一次后，GitHub 每 6 小时读取新书签，由 Claude 审阅并保存。需要 X 开发者应用和 API 额度，以及 Claude 订阅或 API 密钥。v0.4.0 安装包中没有此功能，需要[安装开发版](../README.zh.md#x-api)，并且尚未用真实账号测试。
+这是不用 Grok Bot 的方法。连接一次后，GitHub 每 6 小时读取新书签，由 Claude 审阅并保存。需要 X 开发者应用和 API 额度，以及 Claude 订阅或 API 密钥。需要 [v0.5.0 或更高版本](../README.zh.md#x-api)，尚未用真实账号测试。
 
 **终端**
 
@@ -185,9 +185,9 @@ bmxv --lang zh show interview-notes
 
 <a name="next"></a>
 
-## 下一版本将加入的功能
+## 更多命令
 
-以下功能和 [X API 自动收集](#auto)不在 v0.4.0 安装包中。从下一版本起可直接使用，想提前试用请[安装开发版](../README.zh.md#x-api)。
+需要 v0.5.0 或更高版本。如果使用的是旧版本，请先[更新](guide.zh.md#start)。
 
 - **收集与筛选** · `bmxv clip` 把复制的帖子汇总到文件，`bmxv triage` 在交给 AI 之前把看起来更实用的帖子排到前面。这是根据词语推测的顺序，不是事实核查。
 - **搜索归档库** · 用 `bmxv find` 搜索技巧，用 `bmxv stats` 查看概况。

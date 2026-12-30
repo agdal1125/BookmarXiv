@@ -45,7 +45,7 @@ The prompt for a routine that does this automatically every day is also in the [
 
 ### Collect automatically with the X API
 
-This method works without Grok Bot. Connect once, and GitHub reads new bookmarks every 6 hours and Claude reviews and saves them. You need an X developer app with API credits, plus a Claude subscription or API key. The feature isn't in the v0.4.0 package, so you need to [install the development version](../README.en.md#x-api). It hasn't been tested with a real account yet.
+This method works without Grok Bot. Connect once, and GitHub reads new bookmarks every 6 hours and Claude reviews and saves them. You need an X developer app with API credits, plus a Claude subscription or API key. It requires [v0.5.0 or later](../README.en.md#x-api). It hasn't been tested with a real account yet.
 
 **Terminal**
 
@@ -185,9 +185,9 @@ First, run `bmxv review` to see tips that are untested or in dispute. The first 
 
 <a name="next"></a>
 
-## Coming in the next release
+## More commands
 
-These features and [automatic collection with the X API](#auto) are not in the v0.4.0 package. They will be available from the next release. To try them sooner, [install the development version](../README.en.md#x-api).
+These require v0.5.0 or later. If you have an older version, [update it](guide.en.md#start) first.
 
 - **Collect and sort** · `bmxv clip` gathers copied posts into a file, and `bmxv triage` moves the more useful-looking posts to the top before you send them to an AI. The order is a guess based on words, not a fact check.
 - **Search your archive** · Search tips with `bmxv find` and see an overview with `bmxv stats`.

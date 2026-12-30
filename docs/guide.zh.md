@@ -38,14 +38,14 @@
 请在 macOS 或 Linux 上安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)。需要 Python 3.11 或更高版本。无需克隆仓库，也无需自行上传。
 
 ```sh
-uv tool install https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl
+uv tool install https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl
 bmxv demo
 ```
 
-**在 Windows 上**，请在 PowerShell 中运行以下两行。v0.4.0 不支持 Windows，因此在下一版本发布前会安装最新源代码。
+**在 Windows 上**，请在 PowerShell 中运行以下两行。从 v0.5.0 起支持 Windows。
 
 ```powershell
-uv tool install --python ">=3.11" https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip
+uv tool install --python ">=3.11" https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl
 & "$(uv tool dir --bin)\bmxv.exe" --lang zh demo
 ```
 
@@ -175,7 +175,7 @@ bmxv sync --capture bmxv-bookmarks.json --page-size 5 --agent claude -p --safe-m
 
 ## 5. 定期更新
 
-**如果只想在 X 上点收藏，其余都交给程序**，请连接[自动收集（仅韩语）](auto.md)。v0.4.0 安装包中没有此功能，下一版本发布前请[安装开发版](../README.zh.md#x-api)。下面是自行配置的方法。
+**如果只想在 X 上点收藏，其余都交给程序**，请连接[自动收集（仅韩语）](auto.md)。需要 v0.5.0 或更高版本。下面是自行配置的方法。
 
 **应该运行哪条命令？**
 

@@ -40,14 +40,14 @@ After installation the demo needs no sign-in. Even on one device, `bmxv sync` re
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) on macOS or Linux. Python 3.11 or later is required. You don't need to clone the repository or upload anything yourself.
 
 ```sh
-uv tool install https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl
+uv tool install https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl
 bmxv demo
 ```
 
-**On Windows**, run these two lines in PowerShell. v0.4.0 does not support Windows, so this installs the latest source until the next release.
+**On Windows**, run these two lines in PowerShell. Windows is supported from v0.5.0.
 
 ```powershell
-uv tool install --python ">=3.11" https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip
+uv tool install --python ">=3.11" https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl
 & "$(uv tool dir --bin)\bmxv.exe" --lang en demo "Create a photo of a white puppy."
 ```
 
@@ -177,7 +177,7 @@ The agent checks threads, quoted posts, images, directly linked pages, and any a
 
 ## 5. Update regularly
 
-**To just bookmark posts on X and leave the rest to BookmarXiv**, connect [automatic collection (Korean only)](auto.md). It isn't in the v0.4.0 package, so until the next release, [install the development version](../README.en.md#x-api). The steps below are for setting it up yourself.
+**To just bookmark posts on X and leave the rest to BookmarXiv**, connect [automatic collection (Korean only)](auto.md). It requires v0.5.0 or later. The steps below are for setting it up yourself.
 
 **Which command should I run?**
 
