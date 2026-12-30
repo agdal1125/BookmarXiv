@@ -4,7 +4,7 @@
 
 This is the detailed reference for setup and settings. New here? Start with the [README](../README.en.md), or see [usage by situation](usage.en.md) for everyday tasks.
 
-Put the tips you saved on X to work in your next task. An agent you choose filters out ads and hype, separates verified content from techniques not yet tested, and organizes it all in a private GitHub archive. When Claude Code, Codex, or another agent finds a relevant tip, it shows you the source and a suggested prompt, then waits.
+Put the tips you saved on X to work in your next task. An agent you choose filters out ads and hype, separates tips it found evidence for from techniques not yet tested, and organizes it all in a private GitHub archive. When Claude Code, Codex, or another agent finds a relevant tip, it shows you the source and a suggested prompt, then waits.
 
 | Before you start | Answer |
 | --- | --- |
@@ -376,7 +376,7 @@ The agent finds public sources and assesses the evidence, while `bmxv` checks th
 
 | Status | Meaning and options |
 | --- | --- |
-| `verified` | The agent recorded independent evidence. Check the sources and the conditions where the tip applies. |
+| `verified` | The agent recorded independent evidence. This is not a guarantee. Check the sources and the conditions where the tip applies. |
 | `untested` | The tip may appear as a candidate. Leave it as is to skip testing. |
 | `tested` | If a test run with your consent succeeded, record it with `bmxv decide pass TIP_ID`. |
 | `disputed` | The tip is left out of recommendations until you choose. Use `bmxv decide choose TIP_ID` to pick one of the conflicting tips on that topic. |

@@ -90,7 +90,7 @@ The label in front of each tip tells you how far to trust it.
 
 | Label | Meaning |
 | --- | --- |
-| **verified** | The reviewing AI found support in independent public sources. It does not mean the tip was tested hands-on. |
+| **verified** | The reviewing AI found support in independent public sources. `bmxv` only checks the format of the evidence links, so this is neither a guarantee nor a sign that the tip was tested hands-on. Open the links for anything important. |
 | **untested** | The method is specific, but it hasn't been tested yet. |
 | **tested** | You tried it and recorded that it worked. |
 

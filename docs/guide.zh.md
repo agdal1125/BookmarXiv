@@ -374,7 +374,7 @@ bmxv --archive "$HOME/.bmxv/archive.json" topics
 
 | 状态 | 含义与选择 |
 | --- | --- |
-| `verified` | 智能体已记录独立依据。请确认来源和适用条件。 |
+| `verified` | 智能体已记录独立依据，但不保证属实。请确认来源和适用条件。 |
 | `untested` | 可能会显示为候选。想跳过测试，保持原样即可。 |
 | `tested` | 经用户同意进行测试并成功后，用 `bmxv decide pass TIP_ID` 记录。 |
 | `disputed` | 在做出选择之前不会进入推荐。用 `bmxv decide choose TIP_ID` 从该主题相互冲突的技巧中选出一条。 |

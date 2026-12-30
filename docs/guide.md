@@ -370,7 +370,7 @@ bmxv --archive "$HOME/.bmxv/archive.json" topics
 
 | 상태 | 뜻과 선택 |
 | --- | --- |
-| `verified` | 에이전트가 독립적인 근거를 기록했습니다. 출처와 적용 조건을 확인하세요. |
+| `verified` | 에이전트가 독립적인 근거를 기록했습니다. 사실 보증은 아니니 출처와 적용 조건을 확인하세요. |
 | `untested` | 후보로 표시될 수 있습니다. 테스트를 건너뛰려면 그대로 두세요. |
 | `tested` | 사용자 동의로 시험해 성공했다면 `bmxv decide pass TIP_ID`로 기록합니다. |
 | `disputed` | 선택 전까지 추천에서 빠집니다. `bmxv decide choose TIP_ID`로 해당 주제의 상충하는 팁 중 하나를 고릅니다. |

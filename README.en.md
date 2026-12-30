@@ -25,7 +25,7 @@ This is the result of the [1-minute demo](#demo), laid out for easier reading. T
 | --- | --- | --- |
 | **Finding** | You search from memory. | Your connected AI finds tips related to your request. |
 | **Choosing** | Ads and hype are mixed in. | The AI doing the review removes promotional copy and keeps only useful tips. |
-| **Trusting** | You have to check whether a tip is right. | Tips backed by public sources are marked `verified`, and tips that haven't been tried yet are marked `untested`. Each links to the original post. |
+| **Trusting** | You have to check whether a tip is right. | Tips for which the AI found support in public sources outside X are marked `verified`, and tips that haven't been tried yet are marked `untested`. Each links to the original post. This is not a guarantee, so open the links for anything important. |
 | **Using** | You copy tips into your prompt by hand. | You see a suggested prompt with the tips added, then accept it, edit it, or keep your original. |
 | **Keeping** | Everything stays inside X. | Tips are kept by topic in a private repository on your GitHub. |
 
