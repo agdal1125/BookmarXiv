@@ -254,3 +254,13 @@ def test_connect_installs_a_pinned_workflow_and_keeps_secrets_out_of_arguments(r
 def test_workflow_ships_with_the_package():
     text = Path(auto.__file__).with_name(auto.WORKFLOW).read_text()
     assert "repository.private == true" in text and "contents: write" in text
+
+
+def test_connect_command_creates_the_default_archive(monkeypatch):
+    seen = []
+    monkeypatch.delenv("BMXV_ARCHIVE", raising=False)
+    monkeypatch.setattr(sources, "personal_repo", lambda *, create=False: seen.append(create) or REPO)
+    monkeypatch.setattr(auto, "connect", lambda *args: seen.append(args))
+    monkeypatch.setattr(sys, "argv", ["bmxv", "auto", "connect", "--ref", "abc"])
+    assert cli.main() == 0
+    assert seen == [True, (REPO, None, "abc")]

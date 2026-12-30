@@ -125,10 +125,15 @@ def run(args):
         from .capture import read_capture
         print(read_capture(args.file).model_dump_json())
         return
+    if args.command == "auto" and args.step == "connect" and not args.archive and not args.repo:
+        args.repo = sources.personal_repo(create=True)
     path = args.archive.expanduser().absolute() if args.archive and not args.repo else None
     repo = args.repo
     if not path and not repo and not getattr(args, "demo", False):
-        repo = sources.personal_repo(create=args.command == "init" or getattr(args, "step", None) == "connect")
+        repo = sources.personal_repo(create=args.command == "init")
+    if args.command == "sync":
+        from .sync import run_sync
+        return run_sync(repo, args)
     if args.command == "auto":
         from . import auto
         if not repo:
@@ -142,9 +147,6 @@ def run(args):
         auto.switch(repo, args.step == "on")
         print(tr("Auto sync is on." if args.step == "on" else "Auto sync is paused."))
         return
-    if args.command == "sync":
-        from .sync import run_sync
-        return run_sync(repo, args)
     if args.command == "init":
         if repo:
             sources.remote(repo)
