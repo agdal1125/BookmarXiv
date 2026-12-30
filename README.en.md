@@ -1,3 +1,5 @@
+![BookmarXiv. Collect with GrokBot. Use with any AI. Example of one tip kept from a promotional post, then used with its source in a prompt for Claude, Codex, or another AI.](assets/bookmarxiv-banner-en.png)
+
 # BookmarXiv
 
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh.md)

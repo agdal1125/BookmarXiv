@@ -1,4 +1,4 @@
-![BookmarXiv. 북마크한 팁, 필요할 때 AI가 꺼내 줍니다. 요청에 조명 팁을 더한 추천 프롬프트와 출처, 수락·수정·원문 사용 버튼 예시.](assets/bookmarxiv-banner-ko.png)
+![BookmarXiv. 모으기는 그록봇, 쓰기는 아무 AI나. 홍보 문구를 뺀 팁 하나가 Claude, Codex 등의 추천 프롬프트에 출처와 함께 쓰이는 예시.](assets/bookmarxiv-banner-ko.png)
 
 # BookmarXiv
 
