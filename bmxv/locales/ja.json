@@ -274,5 +274,7 @@
   "Next: {command}": "次のコマンド: {command}",
   "Capture file not found. Check the file name": "保存ファイルが見つかりません。ファイル名を確認してください",
   "Cannot write the output file. Check that its folder exists": "出力ファイルを書き込めません。保存先のフォルダーがあるか確認してください",
-  "Every post was already reviewed. No file written": "すべてレビュー済みのため、ファイルは作成しませんでした"
+  "Every post was already reviewed. No file written": "すべてレビュー済みのため、ファイルは作成しませんでした",
+  "This app was installed with npm, so it cannot be opened from here on Windows. Run bmxv skill install, then start the app as usual": "Windowsでは、npmでインストールしたアプリをここから開けません。bmxv skill installを実行してから、いつもどおりアプリを起動してください",
+  "In PowerShell, put & and a space before each command below. In Git Bash, use it as written.": "PowerShellでは、以下の各コマンドの先頭に `& ` を付けてください。Git Bashではそのまま使ってください。"
 }

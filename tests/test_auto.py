@@ -1,6 +1,7 @@
 """X, GitHub and Claude are replaced. Collection, encryption, review and archive writes stay real."""
 
 import json
+import os
 import re
 import subprocess
 import sys
@@ -63,6 +64,8 @@ class X:
 
 @pytest.fixture
 def world(remote, monkeypatch, tmp_path):  # noqa: F811
+    if os.name == "nt":
+        pytest.skip("auto run is for the Linux runner on GitHub Actions")
     x, trees = X(), {}
     branch = {}
 

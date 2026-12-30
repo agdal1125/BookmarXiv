@@ -14,7 +14,7 @@ URL = "https://x.com/writer/status/2000000000000000001"
 
 @pytest.fixture
 def run(tmp_path):
-    env = os.environ | {"HOME": str(tmp_path), "BMXV_ARCHIVE": str(tmp_path / "archive.json")}
+    env = os.environ | {"HOME": str(tmp_path), "USERPROFILE": str(tmp_path), "BMXV_ARCHIVE": str(tmp_path / "archive.json")}
 
     def execute(*args, stdin="", code=0, lang="en"):
         result = subprocess.run([sys.executable, "-m", "bmxv", "--lang", lang, *map(str, args)], env=env,
