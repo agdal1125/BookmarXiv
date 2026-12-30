@@ -33,11 +33,10 @@ try {
     $tools = uv tool dir
     $bmxv = Join-Path $bin 'bmxv.exe'
     $python = Join-Path $tools 'bmxv\Scripts\python.exe'
-    $source = Split-Path $PSScriptRoot
+    $wheel = 'https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl#sha256=e520bb662fa85e723e53114a51272a516d7a54dc361f8bbd575420ecdc32d0c1'
     if (-not (Test-Path -LiteralPath $bmxv)) {
-        # v0.4.0 has no Windows support, so install this checkout until the next release.
         Invoke-Checked 'BookmarXiv를 설치하지 못했습니다.' {
-            uv tool install --quiet --python '>=3.11' --refresh-package bmxv $source
+            uv tool install --quiet --python '>=3.11' $wheel
         }
     }
     $installed = Join-Path $tools 'bmxv\Scripts\bmxv.exe'
@@ -47,7 +46,7 @@ try {
     }
     & $python -I -c "import sys, bmxv.store; sys.exit(not hasattr(bmxv.store, 'lock'))"
     if ($LASTEXITCODE) {
-        throw "설치된 bmxv가 Windows를 지원하지 않는 이전 버전입니다. 다음을 실행한 뒤 다시 시도하세요.`nuv tool install --force --refresh-package bmxv `"$source`""
+        throw "설치된 bmxv가 Windows를 지원하지 않는 이전 버전입니다. 다음을 실행한 뒤 다시 시도하세요.`nuv tool install --force '$wheel'"
     }
     "실행 파일  $bmxv"
     $found = Get-Command bmxv -CommandType Application -ErrorAction SilentlyContinue | Select-Object -First 1

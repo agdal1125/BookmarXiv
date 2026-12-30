@@ -33,7 +33,7 @@ bmxv="$bin/bmxv"
 python="$tools/bmxv/bin/python"
 if [ ! -x "$bmxv" ]; then
     uv tool install --quiet --python '>=3.11' \
-        'https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl#sha256=f460235363513691dd4b6aa4896684d69db43c41d7302e39ddf729dfecf3ab14'
+        'https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl#sha256=e520bb662fa85e723e53114a51272a516d7a54dc361f8bbd575420ecdc32d0c1'
 fi
 [ -x "$python" ] && [ "$bmxv" -ef "$tools/bmxv/bin/bmxv" ] ||
     fail '기존 bmxv가 uv로 설치한 도구와 다릅니다. 설치 경로를 확인하세요.'

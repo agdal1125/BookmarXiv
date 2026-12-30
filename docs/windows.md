@@ -16,7 +16,7 @@ Set-Location "$work\BookmarXiv-main"
 
 ## 2단계 · 설치와 연결 확인
 
-첫 줄은 데모까지, 나머지는 개인 보관함까지 요청받았을 때 씁니다. [설치 도우미](../scripts/bootstrap.ps1)는 x64와 ARM64용 공식 배포본을 SHA-256으로 검사해 `%USERPROFILE%\.local\bin`에 설치합니다. v0.4.0은 Windows를 지원하지 않아, 다음 릴리스 전까지 [설치 스크립트](../scripts/setup.ps1)는 내려받은 소스로 설치합니다.
+첫 줄은 데모까지, 나머지는 개인 보관함까지 요청받았을 때 씁니다. [설치 도우미](../scripts/bootstrap.ps1)는 x64와 ARM64용 공식 배포본을 SHA-256으로 검사해 `%USERPROFILE%\.local\bin`에 설치합니다. [설치 스크립트](../scripts/setup.ps1)는 v0.5.0을 설치합니다. 그보다 낮은 버전은 Windows를 지원하지 않습니다.
 
 ```powershell
 powershell -NoProfile -ExecutionPolicy Bypass -File scripts\setup.ps1
