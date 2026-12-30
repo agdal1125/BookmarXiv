@@ -10,7 +10,7 @@ readme = "README.md"
 license = "MIT"
 license-files = ["LICENSE"]
 requires-python = ">=3.11"
-dependencies = ["mcp>=1.30,<2", "pydantic>=2.10,<3"]
+dependencies = ["cryptography>=44", "mcp>=1.30,<2", "pydantic>=2.10,<3"]
 
 [project.scripts]
 bmxv = "bmxv.cli:main"

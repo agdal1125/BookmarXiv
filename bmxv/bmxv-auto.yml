@@ -1,0 +1,54 @@
+name: BookmarXiv auto
+
+# Written by bmxv auto connect. Run it again to update or reconnect.
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 */6 * * *'  # UTC. 03:17, 09:17, 15:17 and 21:17 in Korea.
+
+concurrency:
+  group: bookmarxiv-auto
+  cancel-in-progress: false
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    if: >-
+      github.event.repository.private == true &&
+      github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    steps:
+      - name: Prepare pinned BookmarXiv code and tools
+        shell: bash
+        working-directory: ${{ runner.temp }}
+        run: |
+          set -euo pipefail
+          curl -fsSL --proto '=https' --proto-redir '=https' -o uv.tar.gz \
+            https://github.com/astral-sh/uv/releases/download/0.14.0/uv-x86_64-unknown-linux-gnu.tar.gz
+          echo '5ef099434875a9c9178db4c6d058b829f9b0619aaf9258ee38dec848acc216b9  uv.tar.gz' | sha256sum -c -
+          tar -xzf uv.tar.gz --strip-components=1 uv-x86_64-unknown-linux-gnu/uv
+          revision=@REVISION@
+          git init -q bookmarxiv
+          git -C bookmarxiv fetch -q --depth=1 https://github.com/agdal1125/BookmarXiv.git "$revision"
+          git -C bookmarxiv checkout -q --detach "$revision"
+          ./uv sync --directory bookmarxiv --locked --no-build --no-dev --no-install-project --no-python-downloads --python 3.12
+          npm install --global --silent @anthropic-ai/claude-code@2.1.358
+
+      - name: Collect and review new bookmarks
+        shell: bash
+        working-directory: ${{ runner.temp }}/bookmarxiv
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BMXV_X_KEY: ${{ secrets.BMXV_X_KEY }}
+          CLAUDE_CODE_OAUTH_TOKEN: ${{ secrets.CLAUDE_CODE_OAUTH_TOKEN }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          BMXV_MODEL: ${{ vars.BMXV_MODEL }}
+          LIMIT: ${{ vars.BMXV_LIMIT || '20' }}
+        run: |
+          set -euo pipefail
+          [[ -n "$ANTHROPIC_API_KEY" ]] || unset ANTHROPIC_API_KEY
+          [[ -n "$CLAUDE_CODE_OAUTH_TOKEN" ]] || unset CLAUDE_CODE_OAUTH_TOKEN
+          .venv/bin/python -m bmxv --lang @LANG@ --repo "$GITHUB_REPOSITORY" auto run --limit "$LIMIT"

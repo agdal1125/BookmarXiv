@@ -73,6 +73,15 @@ def parse_args():
     schedule = sync.add_mutually_exclusive_group()
     schedule.add_argument("--every", type=int, metavar="MINUTES", help=tr("repeat in the foreground and save the interval"))
     schedule.add_argument("--watch", action="store_true", help=tr("repeat at the previously saved interval"))
+    auto = commands.add_parser("auto", help=tr("collect and review new bookmarks on a schedule"))
+    step = auto.add_subparsers(dest="step", required=True)
+    link = step.add_parser("connect", help=tr("sign in once and turn on auto sync"))
+    link.add_argument("--client-id", help=tr("OAuth 2.0 Client ID of your X app"))
+    link.add_argument("--ref", default="main", help=tr("BookmarXiv branch or commit to run (default main)"))
+    step.add_parser("run", help=tr("run one pass (used by GitHub Actions)")).add_argument(
+        "--limit", type=int, default=20, help=tr("stop reading after about this many new bookmarks (default 20)"))
+    step.add_parser("on", help=tr("resume the schedule"))
+    step.add_parser("off", help=tr("pause the schedule"))
     rules = commands.add_parser("rules", help=tr("read or update the curator's private filtering rules"))
     edit = rules.add_mutually_exclusive_group()
     edit.add_argument("--set", action="store_true", help=tr("replace filtering rules from stdin"))
@@ -177,6 +186,8 @@ def _triage(args, path, repo):
 
 
 def run(args):
+    if args.command == "auto" and args.step == "connect" and not args.archive and not args.repo:
+        args.repo = sources.personal_repo(create=True)
     if args.command == "curator":
         print(document("CURATOR"), end="")
         return
@@ -212,6 +223,19 @@ def run(args):
     if args.command == "sync":
         from .sync import run_sync
         return run_sync(repo, args)
+    if args.command == "auto":
+        from . import auto
+        if not repo:
+            raise sources.SourceError("Sync needs a private GitHub archive. Unset BMXV_ARCHIVE or use --repo")
+        if args.step == "connect":
+            return auto.connect(repo, args.client_id, args.ref)
+        if args.step == "run":
+            if args.limit < 1:
+                raise sources.SourceError("--limit must be 1 or more")
+            return auto.run(repo, args.limit)
+        auto.switch(repo, args.step == "on")
+        print(tr("Auto sync is on." if args.step == "on" else "Auto sync is paused."))
+        return
     if args.command == "init":
         if repo:
             sources.remote(repo)
