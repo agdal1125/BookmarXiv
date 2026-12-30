@@ -1,6 +1,8 @@
-# BookmarXiv 사용 설명서
+# BookmarXiv 상세 설명서
 
-[처음 쓰는 분께](../README.md) · [에이전트용 설치 절차](../SETUP.md) · [검토 지침](../bmxv/CURATOR.md)
+[한국어](guide.md) · [English](guide.en.md) · [日本語](guide.ja.md) · [简体中文](guide.zh.md)
+
+[처음 쓰는 분께](../README.md) · [상황별 사용법](usage.md) · [에이전트용 설치 절차](../SETUP.md) · [검토 지침](../bmxv/CURATOR.md)
 
 직접 설치하거나 세부 설정을 바꿀 때 쓰는 설명서입니다. 이미 설치했다면 필요한 단계부터 시작하세요.
 
@@ -23,7 +25,7 @@ macOS나 Linux에서 [uv](https://docs.astral.sh/uv/getting-started/installation
 
 ```sh
 uv tool install --python '>=3.11' \
-  https://github.com/agdal1125/BookmarXiv/releases/download/v0.3.0/bmxv-0.3.0-py3-none-any.whl
+  https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl
 "$(uv tool dir --bin)/bmxv" --lang ko demo "하얀 강아지 사진을 만들어 줘."
 ```
 
@@ -160,7 +162,7 @@ bmxv sync --capture bmxv-bookmarks.json --page-size 5 --agent claude -p --safe-m
 
 ## 5. 주기적으로 갱신하기
 
-**X에서 북마크만 누르고 나머지는 맡기려면** [자동 수집](auto.md)을 연결하세요. 아래는 직접 구성하는 방법입니다.
+**X에서 북마크만 누르고 나머지는 맡기려면** [자동 수집](auto.md)을 연결하세요. 이 기능은 v0.4.0 설치본에 없고 다음 릴리스부터 쓸 수 있습니다. 아래는 직접 구성하는 방법입니다.
 
 **어떤 명령을 실행해야 하나요?**
 
@@ -248,7 +250,9 @@ GitHub 실행기에서 접속할 수 있는 HTTPS 주소를 사용하세요. 주
 
 **평소처럼 Claude Code나 Codex를 실행해도 자동으로 연결되나요?**
 
-설치만으로는 연결되지 않습니다. 프로젝트 폴더에서 `bmxv claude` 또는 `bmxv codex`를 실행하면 해당 세션에 읽기 전용 MCP 서버와 조회 지침을 연결합니다. 가상 자료로 먼저 써 보려면 `--demo`를 붙이세요. 출처를 보여 주고 실행 전 선택을 기다리는 동작은 어시스턴트가 담당합니다.
+v0.4.0부터는 `bmxv skill install`을 한 번 실행하면 됩니다. 설치된 앱을 찾아 `~/.claude/skills`와 `~/.agents/skills`에 조회용 `bookmarxiv`와 저장용 `bookmarxiv-save` 스킬을 만듭니다. 이때의 언어와 보관함 위치가 스킬에 기록되므로 둘 중 하나를 바꾸면 다시 실행하세요. 한 앱만 고르려면 `--app claude` 또는 `--app codex`를, 제거하려면 `bmxv skill remove`를 쓰세요. 스킬을 쓸지는 AI가 판단하므로 가끔 건너뛸 수 있습니다. 로그인된 앱의 실제 대화에서는 아직 시험하지 않았습니다.
+
+스킬 없이 연결할 수도 있습니다. 프로젝트 폴더에서 `bmxv claude` 또는 `bmxv codex`를 실행하면 해당 세션에 읽기 전용 MCP 서버와 조회 지침을 연결합니다. 가상 자료로 먼저 써 보려면 `--demo`를 붙이세요. 출처를 보여 주고 실행 전 선택을 기다리는 동작은 어시스턴트가 담당합니다.
 
 MCP는 어시스턴트가 보관함의 주제 목록과 가이드를 읽는 연결 방식입니다. 평소 실행 방식을 유지하려면 [Claude Code](https://code.claude.com/docs/en/mcp)나 [Codex](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)에 `bmxv mcp`를 직접 등록하고 아래의 조회·대기 지침도 추가하세요.
 
@@ -370,7 +374,7 @@ bmxv --archive "$HOME/.bmxv/archive.json" topics
 
 | 상태 | 뜻과 선택 |
 | --- | --- |
-| `verified` | 에이전트가 독립적인 근거를 기록했습니다. 출처와 적용 조건을 확인하세요. |
+| `verified` | 에이전트가 독립적인 근거를 기록했습니다. 사실 보증은 아니니 출처와 적용 조건을 확인하세요. |
 | `untested` | 후보로 표시될 수 있습니다. 테스트를 건너뛰려면 그대로 두세요. |
 | `tested` | 사용자 동의로 시험해 성공했다면 `bmxv decide pass TIP_ID`로 기록합니다. |
 | `disputed` | 선택 전까지 추천에서 빠집니다. `bmxv decide choose TIP_ID`로 해당 주제의 상충하는 팁 중 하나를 고릅니다. |
