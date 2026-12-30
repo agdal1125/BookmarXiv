@@ -166,6 +166,7 @@ def test_remote_is_the_default_and_setup_is_explicit(monkeypatch, tmp_path, caps
     resolutions = []
     reads = []
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     monkeypatch.delenv("BMXV_ARCHIVE", raising=False)
     monkeypatch.setattr(sources, "personal_repo",
                         lambda *, create=False: resolutions.append(create) or REPO)

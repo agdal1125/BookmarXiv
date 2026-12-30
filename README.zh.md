@@ -51,7 +51,7 @@
 
 ## 1 分钟演示
 
-无需登录，先用虚构书签试一试。支持 Mac 和 Linux。
+无需登录，先用虚构书签试一试。支持 Mac、Linux 和 Windows。
 
 1. **打开终端。** 这是一个用文字输入命令的应用。在 Mac 上，按 ⌘ + 空格并搜索“终端”。
 2. **安装 [uv](https://docs.astral.sh/uv/getting-started/installation/)。** 它负责下载并运行 BookmarXiv。如果已经安装，请跳过这一步。
@@ -61,6 +61,12 @@
 uvx --python '>=3.11' --from \
   https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl \
   bmxv --lang zh demo "总结客户访谈笔记。"
+```
+
+**在 Windows 上**，请从开始菜单打开 PowerShell，改用下面的命令。
+
+```powershell
+uvx --python ">=3.11" --from https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip bmxv --lang zh demo "总结客户访谈笔记。"
 ```
 
 看到推荐提示词后，输入一个字母并按 Enter。
@@ -75,7 +81,7 @@ uvx --python '>=3.11' --from \
 
 ## 让 AI 帮你安装
 
-请在 Mac 或 Linux 上打开 [Codex](https://developers.openai.com/codex/quickstart/)、[Claude Code](https://code.claude.com/docs/zh-CN/quickstart) 这类**能在你的电脑上运行命令的 AI**。这种 AI 叫作智能体。仅靠网页聊天无法代为安装；想先看看效果，可以在终端中运行[演示](#demo)。
+请在 Mac、Linux 或 Windows 上打开 [Codex](https://developers.openai.com/codex/quickstart/)、[Claude Code](https://code.claude.com/docs/zh-CN/quickstart) 这类**能在你的电脑上运行命令的 AI**。这种 AI 叫作智能体。仅靠网页聊天无法代为安装；想先看看效果，可以在终端中运行[演示](#demo)。
 
 <a name="import"></a>
 

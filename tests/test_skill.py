@@ -15,6 +15,7 @@ from bmxv.skill import MARKER, NAMES, detected
 @pytest.fixture
 def home(tmp_path, monkeypatch):
     monkeypatch.setenv("HOME", str(tmp_path))
+    monkeypatch.setenv("USERPROFILE", str(tmp_path))
     monkeypatch.setenv("PATH", str(tmp_path / "no-apps"))
     for name in ("CLAUDE_CONFIG_DIR", "CODEX_HOME", "BMXV_ARCHIVE", "BMXV_LANG"):
         monkeypatch.delenv(name, raising=False)

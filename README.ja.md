@@ -51,7 +51,7 @@
 
 ## 1分デモ
 
-まずは架空のブックマークを使い、ログインなしで試してみてください。MacまたはLinuxで動きます。
+まずは架空のブックマークを使い、ログインなしで試してみてください。Mac、Linux、Windowsで動きます。
 
 1. **ターミナルを開きます。** コマンドを文字で入力するアプリです。Macでは、⌘ + スペースを押して「ターミナル」を検索してください。
 2. **[uv](https://docs.astral.sh/uv/getting-started/installation/)をインストールします。** BookmarXivをダウンロードして実行するためのプログラムです。すでにあれば、この手順は飛ばしてください。
@@ -61,6 +61,12 @@
 uvx --python '>=3.11' --from \
   https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl \
   bmxv --lang ja demo "顧客インタビューの内容を要約してください。"
+```
+
+**Windows**では、スタートメニューからPowerShellを開き、代わりにこのコマンドを使ってください。
+
+```powershell
+uvx --python ">=3.11" --from https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip bmxv --lang ja demo "顧客インタビューの内容を要約してください。"
 ```
 
 提案文が表示されたら、次のいずれか1文字を入力してEnterを押します。
@@ -75,7 +81,7 @@ uvx --python '>=3.11' --from \
 
 ## AIにインストールを任せる
 
-MacまたはLinuxで、[Codex](https://developers.openai.com/codex/quickstart/)や[Claude Code](https://code.claude.com/docs/ja/quickstart)のように**自分のコンピューターでコマンドを実行できるAI**を開いてください。このようなAIを「エージェント」と呼びます。Webのチャットだけではインストールを任せられないため、先に見てみたい場合はターミナルで[デモ](#demo)を実行してください。
+Mac、Linux、Windowsで、[Codex](https://developers.openai.com/codex/quickstart/)や[Claude Code](https://code.claude.com/docs/ja/quickstart)のように**自分のコンピューターでコマンドを実行できるAI**を開いてください。このようなAIを「エージェント」と呼びます。Webのチャットだけではインストールを任せられないため、先に見てみたい場合はターミナルで[デモ](#demo)を実行してください。
 
 <a name="import"></a>
 

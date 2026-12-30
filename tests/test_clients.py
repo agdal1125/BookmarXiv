@@ -1,12 +1,14 @@
 from pathlib import Path
 import json
+import os
 import sys
 import tomllib
 
 import pytest
 
-from bmxv.clients import command
+from bmxv.clients import command, launch
 from bmxv.i18n import tr
+from bmxv.sources import SourceError
 
 
 @pytest.mark.parametrize("app", ["claude", "codex"])
@@ -41,6 +43,7 @@ def test_codex_preserves_existing_instructions_without_copying_them_to_argv(tmp_
     cwd.mkdir(parents=True)
     monkeypatch.chdir(cwd)
     monkeypatch.setenv("HOME", str(home.parent))
+    monkeypatch.setenv("USERPROFILE", str(home.parent))
     monkeypatch.setenv("CODEX_HOME", "" if level == "empty-variable" else str(home))
     path = (project / ".codex" if level == "project" else home) / "config.toml"
     path.parent.mkdir(parents=True)
@@ -53,6 +56,7 @@ def test_codex_preserves_existing_instructions_without_copying_them_to_argv(tmp_
     assert path.read_text() == contents
 
 
+@pytest.mark.skipif(os.name == "nt", reason="Windows starts a child process instead")
 @pytest.mark.parametrize("app", ["claude", "codex"])
 def test_cli_opens_demo_in_existing_app(app, tmp_path, monkeypatch):
     import os
@@ -125,3 +129,18 @@ def test_selected_language_reaches_the_client_and_server(app, tmp_path, monkeypa
         assert config["args"][3:5] == ["--lang", "ja"] and "採用" in policy
     finally:
         language.reset(token)
+
+
+@pytest.mark.skipif(os.name != "nt", reason="Windows only")
+def test_windows_launch_keeps_arguments_and_refuses_npm_shims(tmp_path, monkeypatch):
+    monkeypatch.setattr("signal.signal", lambda *args: None)
+    argument = '{"text": "한글\n& %PATH%"}'
+    out = tmp_path / "out"
+    script = "import pathlib, sys; pathlib.Path(sys.argv[1]).write_bytes(sys.argv[2].encode()); sys.exit(7)"
+    assert launch([sys.executable, "-c", script, str(out), argument]) == 7
+    assert out.read_bytes().decode() == argument
+
+    (tmp_path / "codex.cmd").write_text("@echo off\n")
+    monkeypatch.setenv("PATH", str(tmp_path))
+    with pytest.raises(SourceError, match="npm"):
+        launch(["codex"])

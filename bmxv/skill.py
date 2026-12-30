@@ -2,6 +2,7 @@
 
 import json
 import os
+import re
 import shlex
 import shutil
 import sys
@@ -39,10 +40,21 @@ def _targets(apps: list[str]) -> list[Path]:
     return files
 
 
+def _join(words: list[str]) -> str:
+    """Quote a command so the assistant's shell runs it unchanged."""
+    if os.name != "nt":
+        return shlex.join(words)
+    # Claude Code and Codex may use PowerShell or Git Bash here. Both accept these forms.
+    return " ".join(word if re.fullmatch(r"[\w:./+=-]+", word) else
+                    shlex.quote(word) if re.search(r"[$`]", word) else f'"{word}"' for word in words)
+
+
 def _render(name: str, app: str, path: Path | None, repo: str | None) -> str:
-    location = ["--repo", repo] if repo else ["--archive", str(path)]
+    location = ["--repo", repo] if repo else ["--archive", path.as_posix()]
     # The absolute interpreter works even when bmxv is not on the assistant's PATH.
-    run = shlex.join([sys.executable, "-I", "-m", "bmxv", "--lang", language.get(), *location])
+    run = _join([Path(sys.executable).as_posix(), "-I", "-m", "bmxv", "--lang", language.get(), *location])
+    # PowerShell treats a quoted program as text unless & comes first.
+    call = f"& {run}" if os.name == "nt" and run[0] in "\"'" else run
     header = ["---", f"name: {name}"]
     if name == NAMES[0]:
         header.append("description: " + json.dumps(tr("skill_lookup_description"), ensure_ascii=False))
@@ -51,9 +63,14 @@ def _render(name: str, app: str, path: Path | None, repo: str | None) -> str:
             # Reading saved tips should not interrupt every task with a permission prompt.
             header.append("allowed-tools:")
             header += [f"  - {json.dumps(f'Bash({run} {read})', ensure_ascii=False)}" for read in ("topics", "show *")]
+            if os.name == "nt":
+                header += [f"  - {json.dumps(f'PowerShell({call} {read})', ensure_ascii=False)}"
+                           for read in ("topics", "show *")]
     else:
         header.append("description: " + json.dumps(tr("skill_save_description"), ensure_ascii=False))
         body = tr("skill_save", run=run)
+    if call != run:
+        body = tr("In PowerShell, put & and a space before each command below. In Git Bash, use it as written.") + "\n\n" + body
     return "\n".join([*header, "---", "", MARKER, "", body, ""])
 
 
@@ -63,7 +80,7 @@ def install(apps: list[str], path: Path | None, repo: str | None) -> list[Path]:
     contents = [_render(name, app, path, repo) for app in apps for name in NAMES]
     for file, text in zip(files, contents):
         file.parent.mkdir(parents=True, exist_ok=True)
-        file.write_text(text, encoding="utf-8")
+        file.write_text(text, encoding="utf-8", newline="\n")
     return files
 
 

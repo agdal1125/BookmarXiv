@@ -2,6 +2,8 @@
 
 import os
 import re
+import tempfile
+from hashlib import sha256
 from pathlib import Path
 from urllib.parse import urlsplit
 
@@ -9,7 +11,7 @@ from pydantic import TypeAdapter
 
 from .capture import Capture, Handle, Post, _public
 from .sources import SourceError
-from .store import save
+from .store import lock, save
 
 SHARED = re.compile(
     r"https?://(?:(?:www|mobile)\.)?(?:x|twitter)\.com/([a-z0-9_]{1,15})/status/([1-9][0-9]{0,18})"
@@ -78,9 +80,16 @@ def _add(current: Capture | None, post: Post, account: str | None) -> tuple[Capt
     return current.model_copy(update={"posts": [*posts, post]}), "added"
 
 
-def clip(url: str, text: str, account: str | None, file: Path) -> tuple[int, str]:
-    import fcntl  # Unavailable on Windows, where the read-only demo must still load.
+def _open_guard(folder: Path) -> int:
+    """Open what clip locks, leaving no lock file beside the user's capture."""
+    if os.name != "nt":
+        return os.open(folder, os.O_RDONLY)
+    # Windows cannot open a folder, so lock a file in the user's own temporary folder.
+    name = sha256(os.path.normcase(folder.resolve()).encode()).hexdigest()
+    return os.open(Path(tempfile.gettempdir(), f"bmxv-{name}.lock"), os.O_WRONLY | os.O_CREAT, 0o600)
 
+
+def clip(url: str, text: str, account: str | None, file: Path) -> tuple[int, str]:
     post = _post(url, text)
     if account is not None:
         try:
@@ -91,10 +100,9 @@ def clip(url: str, text: str, account: str | None, file: Path) -> tuple[int, str
         # Reject bad input before creating the folder.
         _add(_read(file), post, account)
         file.parent.mkdir(parents=True, exist_ok=True, mode=0o700)
-        # Lock the folder so no lock file is left beside the user's capture.
-        fd = os.open(file.parent, os.O_RDONLY)
+        fd = _open_guard(file.parent)
         try:
-            fcntl.flock(fd, fcntl.LOCK_EX)
+            lock(fd)
             capture, result = _add(_read(file), post, account)
             if result != "unchanged":
                 save(file, capture)

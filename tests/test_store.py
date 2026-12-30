@@ -1,3 +1,4 @@
+import os
 from pathlib import Path
 
 import pytest
@@ -10,7 +11,8 @@ def test_save_private_file_and_load_it(tmp_path):
     path = tmp_path / "private" / "archive.json"
     save(path, example())
     assert read(path) == example()
-    assert path.stat().st_mode & 0o077 == 0
+    if os.name != "nt":  # Windows protects the user folder with its own permissions.
+        assert path.stat().st_mode & 0o077 == 0
     assert list(path.parent.iterdir()) == [path]
 
 
