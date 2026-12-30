@@ -51,7 +51,7 @@ uv tool install --python ">=3.11" https://github.com/agdal1125/BookmarXiv/archiv
 & "$(uv tool dir --bin)\bmxv.exe" --lang ja demo
 ```
 
-このガイドのほかのコマンドはMacとLinux向けです。Windowsで`<`や`>`を使うコマンドは、文字化けを防ぐため、[Windowsの手順（韓国語）](../SETUP.md#windows)のように`cmd /c`で実行してください。npmでインストールしたClaude CodeやCodexは、`bmxv claude`や`bmxv codex`の代わりに`bmxv skill install`で接続してください。
+このガイドのほかのコマンドはMacとLinux向けです。Windowsで`<`や`>`を使うコマンドは、文字化けを防ぐため、[Windowsの手順（韓国語）](windows.md)のように`cmd /c`で実行してください。npmでインストールしたClaude CodeやCodexは、`bmxv claude`や`bmxv codex`の代わりに`bmxv skill install`で接続してください。
 
 インストール後、デモはオフラインで動作します。`a`で承認、`e`で編集、`o`で原文を選択してください。出力されるのは最終プロンプトだけです。コマンドが見つからない場合は、`uv tool update-shell`を実行してターミナルを開き直してください。
 

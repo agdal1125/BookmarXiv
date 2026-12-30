@@ -33,7 +33,7 @@ $archive = Join-Path $work '보관함/archive.json'
 & $bmxv --archive $archive import "$root/bmxv/example.json"
 Assert ($LASTEXITCODE -eq 0) 'local archive'
 
-# The byte-exact redirection that SETUP.md gives for both PowerShell versions.
+# The byte-exact redirection that docs/windows.md gives for both PowerShell versions.
 $env:BMXV_BIN = $bmxv
 $env:BMXV_TEXT = Join-Path $work '글.txt'
 $env:BMXV_CAPTURE = Join-Path $work '수집.json'

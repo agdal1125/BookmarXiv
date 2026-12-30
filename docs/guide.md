@@ -36,7 +36,7 @@ uv tool install --python ">=3.11" https://github.com/agdal1125/BookmarXiv/archiv
 & "$(uv tool dir --bin)\bmxv.exe" --lang ko demo "하얀 강아지 사진을 만들어 줘."
 ```
 
-이 설명서의 나머지 명령은 Mac과 Linux 기준입니다. Windows에서 `<`나 `>`로 파일을 주고받는 명령은 [Windows 절차](../SETUP.md#windows)처럼 `cmd /c`로 실행해야 한글이 깨지지 않습니다. npm으로 설치한 Claude Code나 Codex는 `bmxv claude`, `bmxv codex` 대신 `bmxv skill install`로 연결하세요.
+이 설명서의 나머지 명령은 Mac과 Linux 기준입니다. Windows에서 `<`나 `>`로 파일을 주고받는 명령은 [Windows 절차](windows.md)처럼 `cmd /c`로 실행해야 한글이 깨지지 않습니다. npm으로 설치한 Claude Code나 Codex는 `bmxv claude`, `bmxv codex` 대신 `bmxv skill install`로 연결하세요.
 
 설치 후 데모는 오프라인에서 동작합니다. `a`로 수락하고, `e`로 수정하거나, `o`로 원문을 선택하세요. 선택한 문장을 출력하며 사진을 생성하지 않습니다. 다음 단계에서 `bmxv` 명령을 찾을 수 없으면 `uv tool update-shell`을 실행하고 터미널을 다시 여세요.
 
