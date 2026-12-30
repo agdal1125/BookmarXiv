@@ -25,7 +25,7 @@ macOS나 Linux에서 [uv](https://docs.astral.sh/uv/getting-started/installation
 
 ```sh
 uv tool install --python '>=3.11' \
-  https://github.com/agdal1125/BookmarXiv/releases/download/v0.3.0/bmxv-0.3.0-py3-none-any.whl
+  https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl
 "$(uv tool dir --bin)/bmxv" --lang ko demo "하얀 강아지 사진을 만들어 줘."
 ```
 
@@ -248,7 +248,9 @@ GitHub 실행기에서 접속할 수 있는 HTTPS 주소를 사용하세요. 주
 
 **평소처럼 Claude Code나 Codex를 실행해도 자동으로 연결되나요?**
 
-설치만으로는 연결되지 않습니다. 프로젝트 폴더에서 `bmxv claude` 또는 `bmxv codex`를 실행하면 해당 세션에 읽기 전용 MCP 서버와 조회 지침을 연결합니다. 가상 자료로 먼저 써 보려면 `--demo`를 붙이세요. 출처를 보여 주고 실행 전 선택을 기다리는 동작은 어시스턴트가 담당합니다.
+v0.4.0부터는 `bmxv skill install`을 한 번 실행하면 됩니다. 설치된 앱을 찾아 `~/.claude/skills`와 `~/.agents/skills`에 조회용 `bookmarxiv`와 저장용 `bookmarxiv-save` 스킬을 만듭니다. 이때의 언어와 보관함 위치가 스킬에 기록되므로 둘 중 하나를 바꾸면 다시 실행하세요. 한 앱만 고르려면 `--app claude` 또는 `--app codex`를, 제거하려면 `bmxv skill remove`를 쓰세요. 스킬을 쓸지는 AI가 판단하므로 가끔 건너뛸 수 있습니다. 로그인된 앱의 실제 대화에서는 아직 시험하지 않았습니다.
+
+스킬 없이 연결할 수도 있습니다. 프로젝트 폴더에서 `bmxv claude` 또는 `bmxv codex`를 실행하면 해당 세션에 읽기 전용 MCP 서버와 조회 지침을 연결합니다. 가상 자료로 먼저 써 보려면 `--demo`를 붙이세요. 출처를 보여 주고 실행 전 선택을 기다리는 동작은 어시스턴트가 담당합니다.
 
 MCP는 어시스턴트가 보관함의 주제 목록과 가이드를 읽는 연결 방식입니다. 평소 실행 방식을 유지하려면 [Claude Code](https://code.claude.com/docs/en/mcp)나 [Codex](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)에 `bmxv mcp`를 직접 등록하고 아래의 조회·대기 지침도 추가하세요.
 

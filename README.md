@@ -59,7 +59,7 @@
 
 ```sh
 uvx --python '>=3.11' --from \
-  https://github.com/agdal1125/BookmarXiv/releases/download/v0.3.0/bmxv-0.3.0-py3-none-any.whl \
+  https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl \
   bmxv --lang ko demo "고객 인터뷰 내용을 요약해 줘."
 ```
 
@@ -133,8 +133,8 @@ GitHub 사용자명 =
 ## 다음에 쓸 때
 
 - **읽기** · GitHub에서 내 비공개 보관함 `BookmarXiv-archive`를 열고 `BookmarXiv.md`를 누르세요. 첫 검토를 저장하면 생깁니다.
-- **추천받기** · 터미널에서 `bmxv codex` 또는 `bmxv claude`로 시작하세요. 해당 프로그램이 설치돼 있어야 하며 이렇게 연 대화에만 연결됩니다.
-- **추가하기** · 같은 에이전트에게 새 글의 링크와 본문을 주고 “같은 보관함에 이 글도 검토해서 추가해 줘”라고 하세요.
+- **추천받기** · 터미널에서 `bmxv skill install`을 한 번 실행하세요. 다음부터는 평소처럼 `claude`나 `codex`를 켜고 일을 시키면 됩니다. AI가 가끔 조회를 건너뛰면 “저장한 팁도 찾아봐”라고 말하세요.
+- **추가하기** · Claude Code나 Codex에 새 글의 링크와 본문을 붙여 넣고 “이 글 보관함에 저장해 줘”라고 하세요.
 
 더 많은 예시는 [상황별 사용법](docs/usage.md)에 있습니다.
 

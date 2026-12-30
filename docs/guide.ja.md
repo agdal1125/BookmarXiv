@@ -40,7 +40,7 @@ Xに保存したヒントを次の作業で活用できます。指定したエ�
 macOSまたはLinuxに[uv](https://docs.astral.sh/uv/getting-started/installation/)をインストールしてください。Python 3.11以上が必要です。リポジトリをクローンしたり、自分でアップロードしたりする必要はありません。
 
 ```sh
-uv tool install https://github.com/agdal1125/BookmarXiv/releases/download/v0.3.0/bmxv-0.3.0-py3-none-any.whl
+uv tool install https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl
 bmxv demo
 ```
 
@@ -254,7 +254,9 @@ GitHub ランナーから到達できる HTTPS の URL を使ってください�
 
 **いつもどおり Claude Code や Codex を起動すると自動で接続されますか？**
 
-インストールしただけでは接続されません。プロジェクトのフォルダで `bmxv claude` または `bmxv codex` を実行すると、そのセッションに読み取り専用の MCP サーバーと参照用の指示が追加されます。架空のデータで試すには `--demo` を付けてください。出典を提示し、実行前に選択を待つのはアシスタントです。
+v0.4.0 以降は、`bmxv --lang ja skill install` を一度実行してください。インストール済みのアプリを探し、`~/.claude/skills` と `~/.agents/skills` に参照用の `bookmarxiv` と保存用の `bookmarxiv-save` スキルを作成します。実行時の言語とアーカイブの場所がスキルに記録されるため、どちらかを変えたら再実行してください。片方のアプリだけを選ぶには `--app claude` または `--app codex` を、削除するには `bmxv skill remove` を使います。スキルを使うかどうかは AI が判断するため、飛ばされることがあります。ログイン済みアプリの実際の会話ではまだ試していません。
+
+スキルを使わずに接続することもできます。プロジェクトのフォルダで `bmxv claude` または `bmxv codex` を実行すると、そのセッションに読み取り専用の MCP サーバーと参照用の指示が追加されます。架空のデータで試すには `--demo` を付けてください。出典を提示し、実行前に選択を待つのはアシスタントです。
 
 いつもの方法で起動したい場合は、[Claude Code](https://code.claude.com/docs/en/mcp) または [Codex](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) に `bmxv mcp` を直接登録し、下記の参照と確認の指示も追加してください。
 

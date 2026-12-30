@@ -59,7 +59,7 @@
 
 ```sh
 uvx --python '>=3.11' --from \
-  https://github.com/agdal1125/BookmarXiv/releases/download/v0.3.0/bmxv-0.3.0-py3-none-any.whl \
+  https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl \
   bmxv --lang ja demo "顧客インタビューの内容を要約してください。"
 ```
 
@@ -134,8 +134,8 @@ GitHubユーザー名 =
 ## 次に使うとき
 
 - **読む** · GitHubで自分の非公開アーカイブ`BookmarXiv-archive`を開き、`BookmarXiv.md`をクリックします。このファイルは最初のレビューを保存すると作成されます。
-- **提案を受ける** · ターミナルで`bmxv codex`または`bmxv claude`を実行して始めます。該当するプログラムのインストールが必要で、こうして開いた会話にだけ接続されます。
-- **追加する** · 同じエージェントに新しい投稿のリンクと本文を渡し、「同じアーカイブに、この投稿もレビューして追加して」と頼みます。
+- **提案を受ける** · ターミナルで`bmxv --lang ja skill install`を一度だけ実行します。次からは、いつもどおり`claude`や`codex`を起動して作業を頼むだけです。AIが参照を飛ばしたときは「保存したヒントも探して」と伝えてください。
+- **追加する** · Claude CodeやCodexに新しい投稿のリンクと本文を貼り付け、「この投稿をアーカイブに保存して」と頼みます。
 
 ほかの例は[場面別の使い方](docs/usage.ja.md)にあります。
 

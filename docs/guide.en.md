@@ -40,7 +40,7 @@ After installation the demo needs no sign-in. Even on one device, `bmxv sync` re
 Install [uv](https://docs.astral.sh/uv/getting-started/installation/) on macOS or Linux. Python 3.11 or later is required. You don't need to clone the repository or upload anything yourself.
 
 ```sh
-uv tool install https://github.com/agdal1125/BookmarXiv/releases/download/v0.3.0/bmxv-0.3.0-py3-none-any.whl
+uv tool install https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl
 bmxv demo
 ```
 
@@ -254,7 +254,9 @@ Responses are limited to 8 MiB and each run to 30 minutes. If the account or rep
 
 **Will Claude Code or Codex connect when I launch it as usual?**
 
-Installation alone does not connect your assistant. Run `bmxv claude` or `bmxv codex` in your project folder to attach a read-only MCP server and lookup instructions to that session. Add `--demo` to try fictional data. Your assistant is responsible for showing sources and waiting for your choice before it acts.
+From v0.4.0, run `bmxv --lang en skill install` once. It finds your installed apps and creates two skills in `~/.claude/skills` and `~/.agents/skills`: `bookmarxiv` for lookups and `bookmarxiv-save` for saving. The skills record the language and archive location used at that time, so run it again if you change either. Use `--app claude` or `--app codex` to pick one app, and `bmxv skill remove` to uninstall. The AI decides when to use a skill and may sometimes skip it. This has not been tested in real, signed-in conversations yet.
+
+You can also connect without the skills. Run `bmxv claude` or `bmxv codex` in your project folder to attach a read-only MCP server and lookup instructions to that session. Add `--demo` to try fictional data. Your assistant is responsible for showing sources and waiting for your choice before it acts.
 
 To keep your usual launch command, register `bmxv mcp` in [Claude Code](https://code.claude.com/docs/en/mcp) or [Codex](https://learn.chatgpt.com/docs/extend/mcp?surface=cli) and add the lookup and confirmation instructions below.
 

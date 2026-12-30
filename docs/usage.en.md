@@ -9,7 +9,7 @@ Short recipes for the things you'll do most often. Not installed yet? Start with
 | What you want to do | How |
 | --- | --- |
 | [Add new posts](#add) | Give your AI the links and text, and ask for a review. |
-| [Get suggestions while you work](#work) | Open a session with `bmxv claude` or `bmxv codex`. |
+| [Get suggestions while you work](#work) | Run `bmxv --lang en skill install` once, then work as usual. |
 | [Browse your saved tips](#browse) | `bmxv topics` → `bmxv show TOPIC_ID` |
 | [Filter by your own rules](#rules) | `bmxv rules --set` |
 | [Record how a tip worked out](#decide) | `bmxv decide pass TIP_ID` or `fail` |
@@ -28,38 +28,33 @@ Bookmarking a post on X doesn't add it automatically. Once you have a few worth 
 **Ask your AI**
 
 ```text
-Review this post too and add it to my BookmarXiv archive.
-Leave out ads, and tell me how many posts were kept, skipped, and deferred.
-Do not access X.
+Save this post to my archive.
 
-My X handle =
 Post link =
 Post text =
 ```
 
-If this is a new chat and the AI doesn't know BookmarXiv, add `Read SETUP.md in github.com/agdal1125/BookmarXiv.` as the first line. SETUP.md is written in Korean only, so ask the AI to reply in English if needed.
+[Install the skills](#work) first so the AI knows what this means. When it finishes, it tells you which tips it kept and what it left out. If you paste the same post again, it is reviewed again and uses more of your AI quota. Only `bmxv sync` skips posts it has already reviewed. If you don't use the skills, start with `Read SETUP.md in github.com/agdal1125/BookmarXiv and add this post to my archive.` and include your X handle. SETUP.md is written in Korean only, so ask the AI to reply in English if needed.
 
 <a name="work"></a>
 
 ## Get suggestions while you work
 
-Claude Code or Codex must already be installed. In the terminal, type `cd` and a space, drag the folder you want to work in onto the window, and press Enter. Then run whichever of these you use.
+Run this once in a terminal. You need v0.4.0 or later, an existing archive, and Claude Code or Codex. If you have an older version, [update it](guide.en.md#start) first.
 
 **Terminal**
 
 ```sh
-bmxv claude
+bmxv --lang en skill install
 ```
 
-```sh
-bmxv codex
-```
+From then on, open `claude` or `codex` as usual and ask for work. When a tip would improve your request, the connected AI is instructed to show you the source and a suggested prompt, then wait for you to choose **accept, edit, or keep original**. If there's no relevant tip, or your request already covers it, the AI starts right away. For simple questions, it answers with the source and status attached.
 
-Then ask for work as usual. When a tip would improve your request, the connected AI is instructed to show you the source and a suggested prompt, then wait for you to choose **accept, edit, or keep original**. If there's no relevant tip, or your request already covers it, the AI starts right away. For simple questions, it answers with the source and status attached.
-
-- Running plain `claude` or `codex` doesn't connect BookmarXiv. To stay connected all the time, [register it in the app](guide.en.md#clients).
-- Even without an archive, you can try `bmxv claude --demo` to connect fictional tips. Your own archive isn't connected in this mode.
-- If no suggestion appears, ask directly: "Look through the BookmarXiv topic list and find tips that fit this task."
+- A skill is a set of instructions that tells the AI how to use your archive. The AI decides when to use it, so it may sometimes skip it. If so, ask it to "check my saved tips too."
+- To install for one app only, add `--app claude` or `--app codex`. To uninstall, run `bmxv skill remove`.
+- To connect a single conversation without the skills, start with `bmxv --lang en claude` or `bmxv --lang en codex`.
+- Even without an archive, you can try `bmxv --lang en claude --demo` to connect fictional tips. Your own archive isn't connected in this mode.
+- We haven't yet tested whether the skills start on their own in real, signed-in Claude Code and Codex conversations.
 
 <a name="browse"></a>
 
@@ -147,6 +142,16 @@ After every 5 posts, tell me how many posts were kept, skipped, and deferred, th
 ```
 
 Check progress in the terminal with `bmxv sync --status`. `in_progress` means there are posts left, and `partial` means some posts had errors or were deferred. To repeat this at a set interval, see [Update regularly](guide.en.md#sync).
+
+<a name="next"></a>
+
+## Coming in the next release
+
+These features are not in the v0.4.0 package. They will be available from the next release.
+
+- **Collect and sort** · `bmxv clip` gathers copied posts into a file, and `bmxv triage` moves the more useful-looking posts to the top before you send them to an AI. The order is a guess based on words, not a fact check.
+- **Search your archive** · Search tips with `bmxv find` and see an overview with `bmxv stats`.
+- **Automatic collection** · Connect once with `bmxv auto connect`, and GitHub fetches and reviews new bookmarks every 6 hours. It needs an X developer app with API credits, plus a Claude subscription or API key. It hasn't been tested with a real account yet.
 
 ## When you're stuck
 

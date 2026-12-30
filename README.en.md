@@ -59,7 +59,7 @@ Try it first with fictional bookmarks, no sign-in needed. It works on Mac and Li
 
 ```sh
 uvx --python '>=3.11' --from \
-  https://github.com/agdal1125/BookmarXiv/releases/download/v0.3.0/bmxv-0.3.0-py3-none-any.whl \
+  https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl \
   bmxv --lang en demo "Summarize the customer interview notes."
 ```
 
@@ -136,8 +136,8 @@ Posts that contain only ads are skipped, and posts that couldn't be checked may 
 ## Next time
 
 - **Read** · On GitHub, open your private archive `BookmarXiv-archive` and click `BookmarXiv.md`. It appears after you save your first review.
-- **Get suggestions** · Start with `bmxv codex` or `bmxv claude` in a terminal. The matching program must be installed, and only conversations opened this way are connected.
-- **Add more** · Give the same agent the link and text of a new post and say, "Review this post too and add it to the same archive."
+- **Get suggestions** · Run `bmxv --lang en skill install` once in a terminal. After that, open `claude` or `codex` as usual and ask for work. If the AI skips the lookup, say "check my saved tips too."
+- **Add more** · Paste the link and text of a new post into Claude Code or Codex and say, "Save this post to my archive."
 
 You'll find more examples in [everyday usage](docs/usage.en.md).
 

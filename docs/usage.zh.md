@@ -9,7 +9,7 @@
 | 想做的事 | 方法 |
 | --- | --- |
 | [添加新帖子](#add) | 把链接和正文交给 AI，请它审阅。 |
-| [在工作中获得推荐](#work) | 用 `bmxv claude` 或 `bmxv codex` 打开对话。 |
+| [在工作中获得推荐](#work) | `bmxv --lang zh skill install` 运行一次，之后照常工作。 |
 | [查找已保存的技巧](#browse) | `bmxv topics` → `bmxv show 主题ID` |
 | [按自己的标准筛选](#rules) | `bmxv rules --set` |
 | [记录试用结果](#decide) | `bmxv decide pass 技巧ID` 或 `fail` |
@@ -28,38 +28,33 @@
 **发给 AI**
 
 ```text
-请审阅这篇帖子，并添加到我的 BookmarXiv 归档库。
-去掉广告，并告诉我保存、排除和暂缓的帖子数量。
-不要访问 X。
+把这篇帖子保存到归档库。
 
-我的 X 用户名 =
 帖子链接 =
 帖子正文 =
 ```
 
-如果是新对话，AI 还不了解 BookmarXiv，请在最前面加上一行：`请阅读 github.com/agdal1125/BookmarXiv 的 SETUP.md。` SETUP.md 目前只有韩语版，可以请 AI 用中文说明。
+请先[安装技能](#work)，AI 才能明白这句话。保存后，它会告诉你留下了哪些技巧、排除了哪些内容。如果把同一篇帖子再次发到对话框，它会重新审阅并消耗 AI 用量。只有用 `bmxv sync` 审阅时才会跳过已审阅的帖子。如果不使用技能，请在第一行写上 `请阅读 github.com/agdal1125/BookmarXiv 的 SETUP.md，并把这篇帖子添加到我的归档库。`，同时提供你的 X 用户名。SETUP.md 只有韩语版，可以直接让 AI 阅读。
 
 <a name="work"></a>
 
 ## 在工作中获得推荐
 
-需要事先安装 Claude Code 或 Codex。在终端中输入 `cd` 和一个空格，把要工作的文件夹拖到终端窗口里，然后按 Enter。接着运行下面两条命令中适合你的一条。
+只需在终端运行一次。需要 v0.4.0 或更高版本、已创建的归档库，以及 Claude Code 或 Codex。如果使用的是旧版本，请先[更新](guide.zh.md#start)。
 
 **终端**
 
 ```sh
-bmxv claude
+bmxv --lang zh skill install
 ```
 
-```sh
-bmxv codex
-```
+之后照常打开 `claude` 或 `codex` 交代任务即可。BookmarXiv 会指示已连接的 AI：如果有技巧能改进你的请求，就展示来源和推荐提示词，并等你在**接受、修改、使用原文**中做出选择。如果没有相关技巧，或请求中已经包含这些内容，就直接开始工作；对于简单的提问，则在回答中附上来源和状态。
 
-然后照常交代任务即可。BookmarXiv 会指示已连接的 AI：如果有技巧能改进你的请求，就展示来源和推荐提示词，并等你在**接受、修改、使用原文**中做出选择。如果没有相关技巧，或请求中已经包含这些内容，就直接开始工作；对于简单的提问，则在回答中附上来源和状态。
-
-- 直接运行 `claude` 或 `codex` 不会建立连接。如需始终保持连接，请[在应用中直接注册](guide.zh.md#clients)。
-- 即使没有归档库，也可以用 `bmxv claude --demo` 连接虚构技巧试用。此时不会连接你自己的归档库。
-- 如果没有出现推荐，请直接提出：“请从 BookmarXiv 的主题列表中查找适合这项任务的技巧。”
+- 技能是告诉 AI 如何使用归档库的说明。是否使用由 AI 判断，因此有时会被跳过。这时请对它说“也查一下我保存的技巧”。
+- 只为一个应用安装时，加上 `--app claude` 或 `--app codex`。要移除，请运行 `bmxv skill remove`。
+- 不使用技能、只连接本次对话时，请用 `bmxv --lang zh claude` 或 `bmxv --lang zh codex` 启动。
+- 没有归档库也可以用 `bmxv --lang zh claude --demo` 连接虚构技巧试用。此时不会连接你自己的归档库。
+- 在已登录的 Claude Code 和 Codex 的真实对话中，技能能否自动启用尚未测试。
 
 <a name="browse"></a>
 
@@ -147,6 +142,16 @@ bmxv rules --set
 ```
 
 在终端中运行 `bmxv sync --status` 可以查看进度。`in_progress` 表示还有帖子待处理，`partial` 表示存在错误或暂缓的帖子。如需按固定间隔重复运行，请参阅[定期更新](guide.zh.md#sync)。
+
+<a name="next"></a>
+
+## 下一版本将加入的功能
+
+以下功能不在 v0.4.0 安装包中，从下一版本起可用。
+
+- **收集与筛选** · `bmxv clip` 把复制的帖子汇总到文件，`bmxv triage` 在交给 AI 之前把看起来更实用的帖子排到前面。这是根据词语推测的顺序，不是事实核查。
+- **搜索归档库** · 用 `bmxv find` 搜索技巧，用 `bmxv stats` 查看概况。
+- **自动收集** · 用 `bmxv auto connect` 连接一次后，GitHub 每 6 小时获取并审阅新书签。需要 X 开发者应用和 API 额度，以及 Claude 订阅或 API 密钥。尚未用真实账号测试。
 
 ## 遇到问题时
 

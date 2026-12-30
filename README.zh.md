@@ -59,7 +59,7 @@
 
 ```sh
 uvx --python '>=3.11' --from \
-  https://github.com/agdal1125/BookmarXiv/releases/download/v0.3.0/bmxv-0.3.0-py3-none-any.whl \
+  https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl \
   bmxv --lang zh demo "总结客户访谈笔记。"
 ```
 
@@ -133,8 +133,8 @@ GitHub 用户名 =
 ## 以后怎么用
 
 - **阅读** · 在 GitHub 上打开你的私有归档库 `BookmarXiv-archive`，点击 `BookmarXiv.md`。保存第一次审阅结果后，就会生成这个文件。
-- **获取建议** · 在终端中用 `bmxv codex` 或 `bmxv claude` 启动。需要先安装对应的程序，而且只有这样打开的对话才会连接归档库。
-- **添加** · 把新帖子的链接和正文交给同一个智能体，对它说：“请审阅这篇帖子，并添加到同一个归档库。”
+- **获取建议** · 在终端运行一次 `bmxv --lang zh skill install`。之后照常打开 `claude` 或 `codex` 交代任务即可。如果 AI 跳过了查询，就说“也查一下我保存的技巧”。
+- **添加** · 把新帖子的链接和正文粘贴到 Claude Code 或 Codex，并说“把这篇帖子保存到归档库”。
 
 更多示例请看[分场景用法](docs/usage.zh.md)。
 
