@@ -65,14 +65,14 @@ Try it first with fictional bookmarks, no sign-in needed. It works on Mac, Linux
 
 ```sh
 uvx --python '>=3.11' --from \
-  https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl \
+  https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl \
   bmxv --lang en demo "Summarize the customer interview notes."
 ```
 
 **On Windows**, open PowerShell from the Start menu and use this command instead.
 
 ```powershell
-uvx --python ">=3.11" --from https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip bmxv --lang en demo "Summarize the customer interview notes."
+uvx --python ">=3.11" --from https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl bmxv --lang en demo "Summarize the customer interview notes."
 ```
 
 When the suggestion appears, type one letter and press Enter.
@@ -121,12 +121,12 @@ If you don't have Grok Bot, connect the official X API. Once connected, GitHub r
 3. Run the commands below in a terminal and follow the prompts.
 
 ```sh
-uv tool install --force --python ">=3.11" https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip
+uv tool install --force --python ">=3.11" https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl
 gh auth refresh -h github.com -s workflow
 bmxv --lang en auto connect
 ```
 
-`bmxv auto` isn't in the v0.4.0 package, so the first line installs the latest development version. It hasn't been tested with a real X account yet. App settings and how to stop it are in the [automatic collection guide (Korean only)](docs/auto.md).
+`bmxv auto` requires v0.5.0 or later. It hasn't been tested with a real X account yet. App settings and how to stop it are in the [automatic collection guide (Korean only)](docs/auto.md).
 
 <a name="start"></a>
 

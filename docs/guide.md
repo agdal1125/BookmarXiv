@@ -25,14 +25,14 @@ macOS나 Linux에서 [uv](https://docs.astral.sh/uv/getting-started/installation
 
 ```sh
 uv tool install --python '>=3.11' \
-  https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl
+  https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl
 "$(uv tool dir --bin)/bmxv" --lang ko demo "하얀 강아지 사진을 만들어 줘."
 ```
 
-**Windows**에서는 PowerShell에서 다음 두 줄을 실행하세요. v0.4.0은 Windows를 지원하지 않아 다음 릴리스 전까지는 최신 소스로 설치합니다.
+**Windows**에서는 PowerShell에서 다음 두 줄을 실행하세요. Windows는 v0.5.0부터 지원합니다.
 
 ```powershell
-uv tool install --python ">=3.11" https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip
+uv tool install --python ">=3.11" https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl
 & "$(uv tool dir --bin)\bmxv.exe" --lang ko demo "하얀 강아지 사진을 만들어 줘."
 ```
 
@@ -171,7 +171,7 @@ bmxv sync --capture bmxv-bookmarks.json --page-size 5 --agent claude -p --safe-m
 
 ## 5. 주기적으로 갱신하기
 
-**X에서 북마크만 누르고 나머지는 맡기려면** [자동 수집](auto.md)을 연결하세요. v0.4.0 설치본에는 없으니 다음 릴리스 전에는 [개발 버전을 설치](../README.md#x-api)하세요. 아래는 직접 구성하는 방법입니다.
+**X에서 북마크만 누르고 나머지는 맡기려면** [자동 수집](auto.md)을 연결하세요. v0.5.0 이상이 필요합니다. 아래는 직접 구성하는 방법입니다.
 
 **어떤 명령을 실행해야 하나요?**
 

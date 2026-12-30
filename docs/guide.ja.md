@@ -40,14 +40,14 @@ Xに保存したヒントを次の作業で活用できます。指定したエ�
 macOSまたはLinuxに[uv](https://docs.astral.sh/uv/getting-started/installation/)をインストールしてください。Python 3.11以上が必要です。リポジトリをクローンしたり、自分でアップロードしたりする必要はありません。
 
 ```sh
-uv tool install https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl
+uv tool install https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl
 bmxv demo
 ```
 
-**Windows**では、PowerShellで次の2行を実行してください。v0.4.0はWindowsに対応していないため、次のリリースまでは最新のソースからインストールします。
+**Windows**では、PowerShellで次の2行を実行してください。Windowsにはv0.5.0から対応しています。
 
 ```powershell
-uv tool install --python ">=3.11" https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip
+uv tool install --python ">=3.11" https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl
 & "$(uv tool dir --bin)\bmxv.exe" --lang ja demo
 ```
 
@@ -177,7 +177,7 @@ bmxv sync --capture bmxv-bookmarks.json --page-size 5 --agent claude -p --safe-m
 
 ## 5. 定期的に更新する
 
-**Xでブックマークするだけで、あとは任せたい場合は**、[自動収集（韓国語のみ）](auto.md)を接続してください。v0.4.0のパッケージには含まれていないため、次のリリースまでは[開発版をインストール](../README.ja.md#x-api)してください。以下は自分で設定する方法です。
+**Xでブックマークするだけで、あとは任せたい場合は**、[自動収集（韓国語のみ）](auto.md)を接続してください。v0.5.0以降が必要です。以下は自分で設定する方法です。
 
 **どのコマンドを実行すればよいですか？**
 

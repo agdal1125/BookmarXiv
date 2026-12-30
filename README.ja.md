@@ -63,14 +63,14 @@
 
 ```sh
 uvx --python '>=3.11' --from \
-  https://github.com/agdal1125/BookmarXiv/releases/download/v0.4.0/bmxv-0.4.0-py3-none-any.whl \
+  https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl \
   bmxv --lang ja demo "顧客インタビューの内容を要約してください。"
 ```
 
 **Windows**では、スタートメニューからPowerShellを開き、代わりにこのコマンドを使ってください。
 
 ```powershell
-uvx --python ">=3.11" --from https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip bmxv --lang ja demo "顧客インタビューの内容を要約してください。"
+uvx --python ">=3.11" --from https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl bmxv --lang ja demo "顧客インタビューの内容を要約してください。"
 ```
 
 提案文が表示されたら、次のいずれか1文字を入力してEnterを押します。
@@ -119,12 +119,12 @@ Grok Botがない場合は、Xの公式APIを接続してください。一度�
 3. ターミナルで次のコマンドを実行し、案内に従います。
 
 ```sh
-uv tool install --force --python ">=3.11" https://github.com/agdal1125/BookmarXiv/archive/refs/heads/main.zip
+uv tool install --force --python ">=3.11" https://github.com/agdal1125/BookmarXiv/releases/download/v0.5.0/bmxv-0.5.0-py3-none-any.whl
 gh auth refresh -h github.com -s workflow
 bmxv --lang ja auto connect
 ```
 
-`bmxv auto`はv0.4.0のパッケージに含まれていないため、1行目で最新の開発版をインストールします。実際のXアカウントではまだ試していません。アプリの設定値と停止方法は[自動収集の案内（韓国語のみ）](docs/auto.md)にあります。
+`bmxv auto`はv0.5.0以降で使えます。実際のXアカウントではまだ試していません。アプリの設定値と停止方法は[自動収集の案内（韓国語のみ）](docs/auto.md)にあります。
 
 <a name="start"></a>
 
