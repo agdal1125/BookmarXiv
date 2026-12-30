@@ -1,3 +1,5 @@
+![BookmarXiv. Your AI brings back the tips you bookmarked. Example of a suggested rewrite with a lighting tip added, its source, and Accept, Edit, and Keep original buttons.](assets/bookmarxiv-banner-en.png)
+
 # BookmarXiv
 
 [한국어](README.md) · [English](README.en.md) · [日本語](README.ja.md) · [简体中文](README.zh.md)
